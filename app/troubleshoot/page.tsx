@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Troubleshoot — Steam Report",
+  title: "Troubleshoot — Steam Wrapped",
   description:
     "Common fixes when Steam Report doesn't show your games or hours.",
 };
@@ -34,6 +34,18 @@ export default function TroubleshootPage() {
             "Wait ~5 minutes for Steam's cache to update, then refresh Steam Report.",
           ]}
           note="Steam's API respects these privacy settings strictly. If game details are set to 'Friends Only' or 'Private', the API returns zero games regardless of your profile visibility."
+        />
+
+        <Section
+          number="00"
+          title="Wrapped says there's no data for the year"
+          problem="The yearly Wrapped shows 'No 2026 data we can read'."
+          steps={[
+            "Wrapped reads your Steam Replay, which Steam only shares when the Replay itself is public.",
+            "Open store.steampowered.com/replay while signed in, scroll to the sharing options, and set the Replay to Public.",
+            "Steam Replay for a year opens mid-December and covers Jan 1 to Dec 14 (GMT), online play only.",
+            "Prefer to keep it private? Make Game details public instead: you'll get the games you launched that year with lifetime hours you can correct by hand.",
+          ]}
         />
 
         {/* Issue 2 */}

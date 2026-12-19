@@ -1,41 +1,35 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo, Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Variable width axis: 62% (condensed) to 125% (expanded) from one file.
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-archivo", display: "swap", axes: ["wdth"] });
+const serif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-serif",
   display: "swap",
 });
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  display: "swap",
-});
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Steam Report — your gaming wrapped",
-  description:
-    "Generate a shareable Steam Report recap of your recent games. Downloadable as a 9:16 PNG.",
+  title: "Steam Wrapped — your year on Steam",
+  description: "Your Steam year as shareable 9:16 cards. Pick which games count, then download or share.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0f0a0f",
+  themeColor: "#0c0c0c",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body className="min-h-screen bg-ink text-white antialiased">
-        {children}
-      </body>
+    <html lang="en" className={`${inter.variable} ${archivo.variable} ${serif.variable} ${mono.variable}`}>
+      <body className="min-h-screen bg-ink text-white antialiased">{children}</body>
     </html>
   );
 }

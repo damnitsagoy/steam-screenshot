@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 type Props = {
   /** Design-pixel width of the inner content (e.g. 540). */
@@ -20,34 +15,21 @@ type Props = {
 
 /**
  * Renders children at fixed design dimensions and scales them visually
- * (via CSS transform) to fit the available width, preserving aspect ratio.
- *
- * This is the standard "share-card" pattern: the inner layout is always
- * pixel-perfect at one size, so content never overflows or rescales
- * weirdly on phones. The visible preview just resizes via transform,
- * which does not affect the DOM layout sizes -- meaning html-to-image
- * can snapshot the children at their design size regardless of the
- * user's viewport.
+ * (CSS transform) to fit the available width. Layout sizes are unaffected,
+ * so exports always capture the design size.
  */
-export default function ScaleToFit({
-  designWidth,
-  designHeight,
-  maxWidth,
-  children,
-  className,
-}: Props) {
+export default function ScaleToFit({ designWidth, designHeight, maxWidth, children, className }: Props) {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState<number>(0); // 0 = not measured yet
+  const [scale, setScale] = useState(0); // 0 = not measured yet
 
   useLayoutEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
-    const compute = () => {
-      const rect = el.getBoundingClientRect();
-      setScale(rect.width / designWidth);
-    };
-    compute();
-    const observer = new ResizeObserver(compute);
+    // ResizeObserver hands us the width; no extra layout read per frame.
+    const observer = new ResizeObserver(([entry]) => {
+      const w = entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      setScale((s) => (Math.abs(s - w / designWidth) > 0.001 ? w / designWidth : s));
+    });
     observer.observe(el);
     return () => observer.disconnect();
   }, [designWidth]);
@@ -74,7 +56,6 @@ export default function ScaleToFit({
           height: designHeight,
           transform: `scale(${scale || 1})`,
           transformOrigin: "top left",
-          // Fade in once we've measured to avoid a brief "too big" flash.
           opacity: scale === 0 ? 0 : 1,
           transition: "opacity 120ms ease-out",
         }}

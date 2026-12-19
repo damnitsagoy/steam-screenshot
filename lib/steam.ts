@@ -1,12 +1,34 @@
+import "server-only";
+
 /**
- * Thin wrappers around the Steam Web API.
- * Docs: https://steamcommunity.com/dev
- *       https://partner.steamgames.com/doc/webapi
+ * Server-side wrappers around the Steam Web API.
  *
- * All calls run server-side so STEAM_API_KEY never leaves the server.
+ * Keyless endpoints (work without STEAM_API_KEY):
+ *   - ISaleFeatureService/GetUserYearInReview   (exact yearly playtime, see lib/yearInReview.ts)
+ *   - IStoreBrowseService/GetItems              (names, tags, hashed artwork paths)
+ *   - IStoreService/GetTagList                  (tag id -> name)
+ *   - steamcommunity.com/profiles/<id>?xml=1    (name + avatar, vanity resolve)
+ *
+ * Keyed endpoints (need STEAM_API_KEY): owned games, recently played,
+ * player summaries. Everything runs server-side so the key never leaves it.
  */
 
 const API_BASE = "https://api.steampowered.com";
+const ASSET_BASE = "https://shared.akamai.steamstatic.com/store_item_assets/";
+
+/** Cache lifetimes (seconds). Steam data changes slowly; don't hammer it. */
+export const TTL = {
+  player: 60 * 30,
+  owned: 60 * 10,
+  recent: 60 * 5,
+  yearInReview: 60 * 60,
+  storeItems: 60 * 60 * 24,
+  tags: 60 * 60 * 24 * 7,
+} as const;
+
+export function hasApiKey(): boolean {
+  return Boolean(process.env.STEAM_API_KEY);
+}
 
 function getKey(): string {
   const k = process.env.STEAM_API_KEY;
@@ -14,7 +36,39 @@ function getKey(): string {
   return k;
 }
 
-export type Range = "7d" | "2w" | "1m" | "all";
+export class SteamError extends Error {
+  constructor(
+    message: string,
+    public status?: number
+  ) {
+    super(message);
+  }
+}
+
+async function fetchJson<T>(url: string, revalidate: number): Promise<T> {
+  const res = await fetch(url, {
+    next: { revalidate },
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!res.ok) {
+    // Never echo the URL: it can contain the API key.
+    throw new SteamError(`Steam API responded ${res.status}`, res.status);
+  }
+  return (await res.json()) as T;
+}
+
+async function fetchText(url: string, revalidate: number): Promise<string> {
+  const res = await fetch(url, {
+    next: { revalidate },
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!res.ok) throw new SteamError(`Steam responded ${res.status}`, res.status);
+  return res.text();
+}
+
+/* ------------------------------------------------------------------ */
+/* Player                                                              */
+/* ------------------------------------------------------------------ */
 
 export type PlayerSummary = {
   steamid: string;
@@ -22,6 +76,73 @@ export type PlayerSummary = {
   profileurl: string;
   avatarfull: string;
 };
+
+export async function getPlayerSummary(steamId: string): Promise<PlayerSummary | null> {
+  if (hasApiKey()) {
+    try {
+      const url = `${API_BASE}/ISteamUser/GetPlayerSummaries/v2/?key=${getKey()}&steamids=${steamId}`;
+      const data = await fetchJson<{
+        response?: { players?: Partial<PlayerSummary>[] };
+      }>(url, TTL.player);
+      const p = data.response?.players?.[0];
+      if (p?.steamid) {
+        return {
+          steamid: p.steamid,
+          personaname: p.personaname ?? "Player",
+          profileurl: p.profileurl ?? "",
+          avatarfull: p.avatarfull ?? "",
+        };
+      }
+    } catch {
+      // fall through to the keyless XML profile
+    }
+  }
+  return getPlayerFromXml(`https://steamcommunity.com/profiles/${steamId}/?xml=1`);
+}
+
+function xmlField(xml: string, tag: string): string | null {
+  const m = xml.match(new RegExp(`<${tag}>(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?</${tag}>`));
+  return m ? m[1].trim() : null;
+}
+
+async function getPlayerFromXml(url: string): Promise<PlayerSummary | null> {
+  try {
+    const xml = await fetchText(url, TTL.player);
+    const id = xmlField(xml, "steamID64");
+    if (!id || !/^\d{17}$/.test(id)) return null;
+    return {
+      steamid: id,
+      personaname: xmlField(xml, "steamID") ?? "Player",
+      profileurl: `https://steamcommunity.com/profiles/${id}`,
+      avatarfull: xmlField(xml, "avatarFull") ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Accepts a SteamID64, a /profiles/<id> URL, a /id/<vanity> URL or a bare
+ * vanity name, and returns a SteamID64 (or null).
+ */
+export async function resolveSteamId(input: string): Promise<string | null> {
+  const q = input.trim();
+  if (!q) return null;
+  const direct = q.match(/(?:^|\/profiles\/)(\d{17})(?:\/|$)/);
+  if (direct) return direct[1];
+  const vanity = q.match(/\/id\/([A-Za-z0-9_-]{2,32})/)?.[1] ?? (/^[A-Za-z0-9_-]{2,32}$/.test(q) ? q : null);
+  if (!vanity) return null;
+  const p = await getPlayerFromXml(`https://steamcommunity.com/id/${vanity}/?xml=1`);
+  return p?.steamid ?? null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Library (keyed)                                                     */
+/* ------------------------------------------------------------------ */
+
+import type { Range } from "./proxy";
+export type { Range } from "./proxy";
+export { proxied } from "./proxy";
 
 export type SteamGame = {
   appid: number;
@@ -32,22 +153,6 @@ export type SteamGame = {
   playtime_2weeks?: number;
   /** unix seconds */
   rtime_last_played?: number;
-  img_icon_url?: string;
-};
-
-export type RangeStats = {
-  games: SteamGame[];
-  totalMinutes: number;
-  /** true if the playtime shown is an estimate (derived, not a true range total) */
-  approximate: boolean;
-  label: string;
-};
-
-type RawPlayer = {
-  steamid?: string;
-  personaname?: string;
-  profileurl?: string;
-  avatarfull?: string;
 };
 
 type RawGame = {
@@ -56,209 +161,208 @@ type RawGame = {
   playtime_forever?: number;
   playtime_2weeks?: number;
   rtime_last_played?: number;
-  img_icon_url?: string;
 };
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) {
-    throw new Error(`Steam API ${res.status}: ${await res.text()}`);
-  }
-  return (await res.json()) as T;
-}
-
-export async function getPlayerSummary(steamId: string): Promise<PlayerSummary | null> {
-  const url = `${API_BASE}/ISteamUser/GetPlayerSummaries/v2/?key=${getKey()}&steamids=${steamId}`;
-  const data = await fetchJson<{ response: { players: RawPlayer[] } }>(url);
-  const p = data.response?.players?.[0];
-  if (!p?.steamid) return null;
-  return {
-    steamid: p.steamid,
-    personaname: p.personaname ?? "Unknown",
-    profileurl: p.profileurl ?? "",
-    avatarfull: p.avatarfull ?? "",
-  };
-}
-
-export async function getRecentlyPlayed(steamId: string): Promise<SteamGame[]> {
-  const url = `${API_BASE}/IPlayerService/GetRecentlyPlayedGames/v1/?key=${getKey()}&steamid=${steamId}&count=50`;
-  const data = await fetchJson<{ response: { games?: RawGame[] } }>(url);
-  return normalizeGames(data.response?.games ?? []);
-}
-
-export async function getOwnedGames(steamId: string): Promise<SteamGame[]> {
-  const url =
-    `${API_BASE}/IPlayerService/GetOwnedGames/v1/?key=${getKey()}` +
-    `&steamid=${steamId}&include_appinfo=1&include_played_free_games=1`;
-  const data = await fetchJson<{ response: { games?: RawGame[] } }>(url);
-  return normalizeGames(data.response?.games ?? []);
-}
-
 function normalizeGames(games: RawGame[]): SteamGame[] {
-  return games
-    .filter((g): g is RawGame & { appid: number } => typeof g.appid === "number")
-    .map((g) => ({
+  const out: SteamGame[] = [];
+  for (const g of games) {
+    if (typeof g.appid !== "number") continue;
+    out.push({
       appid: g.appid,
       name: g.name ?? `App ${g.appid}`,
       playtime_forever: g.playtime_forever ?? 0,
       playtime_2weeks: g.playtime_2weeks,
       rtime_last_played: g.rtime_last_played,
-      img_icon_url: g.img_icon_url,
-    }));
+    });
+  }
+  return out;
 }
 
+export async function getRecentlyPlayed(steamId: string): Promise<SteamGame[]> {
+  const url = `${API_BASE}/IPlayerService/GetRecentlyPlayedGames/v1/?key=${getKey()}&steamid=${steamId}&count=100`;
+  const data = await fetchJson<{ response?: { games?: RawGame[] } }>(url, TTL.recent);
+  return normalizeGames(data.response?.games ?? []);
+}
+
+/** Returns [] when the profile's game details are private. */
+export async function getOwnedGames(steamId: string): Promise<SteamGame[]> {
+  const url =
+    `${API_BASE}/IPlayerService/GetOwnedGames/v1/?key=${getKey()}` +
+    `&steamid=${steamId}&include_appinfo=1&include_played_free_games=1`;
+  const data = await fetchJson<{ response?: { games?: RawGame[] } }>(url, TTL.owned);
+  return normalizeGames(data.response?.games ?? []);
+}
+
+export type RangeStats = {
+  games: (SteamGame & { minutes: number })[];
+  totalMinutes: number;
+  /** true if the playtime shown is an estimate (derived, not a true range total) */
+  approximate: boolean;
+  label: string;
+};
+
 /**
- * Get stats for a given range. Steam only exposes true 2-week and all-time
- * playtime totals. For 7d and 1m we filter games by `rtime_last_played` and
- * proportionally estimate their contribution from playtime_2weeks when
- * available — so those totals are marked `approximate`.
+ * Steam only exposes true 2-week and all-time totals. 7d/1m are estimated
+ * from last-played timestamps and marked `approximate`.
  */
-export async function getRangeStats(
-  steamId: string,
-  range: Range
-): Promise<RangeStats> {
+export async function getRangeStats(steamId: string, range: Range): Promise<RangeStats> {
   if (range === "2w") {
     const recent = await getRecentlyPlayed(steamId);
     const games = recent
-      .slice()
-      .sort(
-        (a, b) => (b.playtime_2weeks ?? 0) - (a.playtime_2weeks ?? 0)
-      );
-    const total = games.reduce((a, g) => a + (g.playtime_2weeks ?? 0), 0);
-    return {
-      games,
-      totalMinutes: total,
-      approximate: false,
-      label: "LAST 2 WEEKS",
-    };
+      .map((g) => ({ ...g, minutes: g.playtime_2weeks ?? 0 }))
+      .sort((a, b) => b.minutes - a.minutes);
+    return { games, totalMinutes: sum(games, (g) => g.minutes), approximate: false, label: "LAST 2 WEEKS" };
   }
 
   if (range === "all") {
     const owned = await getOwnedGames(steamId);
     const games = owned
       .filter((g) => g.playtime_forever > 0)
-      .sort((a, b) => b.playtime_forever - a.playtime_forever);
-    const total = games.reduce((a, g) => a + g.playtime_forever, 0);
-    return {
-      games,
-      totalMinutes: total,
-      approximate: false,
-      label: "ALL TIME",
-    };
+      .map((g) => ({ ...g, minutes: g.playtime_forever }))
+      .sort((a, b) => b.minutes - a.minutes);
+    return { games, totalMinutes: sum(games, (g) => g.minutes), approximate: false, label: "ALL TIME" };
   }
 
-  // 7d and 1m: approximate from two sources combined.
-  //
-  // Source A: GetRecentlyPlayedGames (always has reliable playtime_2weeks
-  //   for anything played in the last ~14 days). This is our floor -- if
-  //   something appears here, it must appear in our 7d / 1m view too.
-  //
-  // Source B: GetOwnedGames filtered by rtime_last_played within window.
-  //   Catches games played 15-30 days ago that won't be in recent.
-  //   (rtime_last_played isn't 100% reliable from Steam, but it's the
-  //   best signal we have for the > 14d range.)
-  //
-  // We union the two, keyed by appid, and estimate playtime.
+  // 7d / 1m: union of two sources (from #6).
+  //  A. GetRecentlyPlayedGames: reliable playtime_2weeks for the last ~14
+  //     days. Anything here must appear (halved for 7d).
+  //  B. Owned games last launched inside the window but not in A (15-30
+  //     days ago). Unknown in-window time, so a 2h placeholder.
   const days = range === "7d" ? 7 : 30;
   const cutoff = Math.floor(Date.now() / 1000) - days * 86_400;
+  const [recent, owned] = await Promise.all([getRecentlyPlayed(steamId), getOwnedGames(steamId)]);
 
-  const [recent, owned] = await Promise.all([
-    getRecentlyPlayed(steamId),
-    getOwnedGames(steamId),
-  ]);
-
-  const ownedIdx = new Map<number, SteamGame>();
-  for (const g of owned) ownedIdx.set(g.appid, g);
-
-  const byAppId = new Map<number, SteamGame & { _estimate: number }>();
-
-  // Floor: everything in GetRecentlyPlayedGames. For 7d we halve the
-  // 2-week number; for 1m we use it as-is (generally an underestimate
-  // since the user may have played 15-30d ago too, but conservative is
-  // better than wrong).
+  const byApp = new Map<number, SteamGame & { minutes: number }>();
   for (const g of recent) {
-    const twoW = g.playtime_2weeks ?? 0;
-    const estimate =
-      range === "7d"
-        ? Math.max(1, Math.round(twoW / 2))
-        : Math.max(1, twoW);
-    byAppId.set(g.appid, { ...g, _estimate: estimate });
+    const tw = g.playtime_2weeks ?? 0;
+    byApp.set(g.appid, { ...g, minutes: Math.max(1, range === "7d" ? Math.round(tw / 2) : tw) });
   }
-
-  // Additions: games in owned with rtime_last_played in window that
-  // weren't already in recent.
   for (const g of owned) {
-    if (byAppId.has(g.appid)) continue;
-    if (!g.rtime_last_played || g.rtime_last_played < cutoff) continue;
-    if (g.playtime_forever <= 0) continue;
-    // Unknown in-window playtime; cap at 2h as a conservative placeholder.
-    byAppId.set(g.appid, {
-      ...g,
-      _estimate: Math.min(g.playtime_forever, 120),
-    });
+    if (byApp.has(g.appid) || !g.rtime_last_played || g.rtime_last_played < cutoff || g.playtime_forever <= 0) continue;
+    byApp.set(g.appid, { ...g, minutes: Math.min(g.playtime_forever, 120) });
   }
-
-  const filtered = Array.from(byAppId.values()).sort(
-    (a, b) => b._estimate - a._estimate
-  );
-
-  const games: SteamGame[] = filtered.map((g) => ({
-    appid: g.appid,
-    name: g.name,
-    playtime_forever: g.playtime_forever,
-    playtime_2weeks: g._estimate, // overload for rendering consistency
-    rtime_last_played: g.rtime_last_played,
-    img_icon_url: g.img_icon_url,
-  }));
-  const total = filtered.reduce((a, g) => a + g._estimate, 0);
+  const games = [...byApp.values()].sort((a, b) => b.minutes - a.minutes);
 
   return {
     games,
-    totalMinutes: total,
+    totalMinutes: sum(games, (g) => g.minutes),
     approximate: true,
     label: range === "7d" ? "LAST 7 DAYS" : "LAST MONTH",
   };
 }
 
-/**
- * Route every Steam image through our own `/api/img` proxy so the
- * browser treats them as same-origin. This is what makes html-to-image
- * capture reliably on mobile -- cross-origin canvas painting otherwise
- * breaks silently when Steam's CDN drops CORS headers on cached edges.
- */
-export function proxied(url: string): string {
-  return `/api/img?u=${encodeURIComponent(url)}`;
-}
+/* ------------------------------------------------------------------ */
+/* Store metadata (keyless)                                            */
+/* ------------------------------------------------------------------ */
 
-/** Steam CDN image helpers -- all routed through our proxy. */
-export const steamImg = {
-  /** 460x215 store capsule (landscape) */
-  capsule: (appid: number) =>
-    proxied(
-      `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`
-    ),
-  /** 600x900 portrait library capsule (what Steam library shows) */
-  libraryCapsule: (appid: number) =>
-    proxied(
-      `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_600x900.jpg`
-    ),
-  /** 1920x620 library hero */
-  libraryHero: (appid: number) =>
-    proxied(
-      `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/library_hero.jpg`
-    ),
-  /** transparent logo, good for overlays */
-  libraryLogo: (appid: number) =>
-    proxied(
-      `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/logo.png`
-    ),
-  /** small 184x69 capsule */
-  capsuleSmall: (appid: number) =>
-    proxied(
-      `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/capsule_184x69.jpg`
-    ),
+export type GameArt = {
+  /** 460x215 landscape (store header) */
+  header: string;
+  /** 600x900 portrait library capsule */
+  portrait: string;
+  /** 1920x620 library hero (no logo) */
+  hero: string;
 };
 
-export function minutesToHours(min: number): number {
-  return Math.round((min / 60) * 10) / 10;
+export type StoreItem = {
+  appid: number;
+  name: string | null;
+  tagids: number[];
+  art: GameArt;
+};
+
+/** Legacy un-hashed paths. Fine for old games, 404 for many newer ones. */
+export function legacyArt(appid: number): GameArt {
+  const base = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}`;
+  return {
+    header: `${base}/header.jpg`,
+    portrait: `${base}/library_600x900_2x.jpg`,
+    hero: `${base}/library_hero.jpg`,
+  };
 }
+
+type RawStoreItem = {
+  appid?: number;
+  id?: number;
+  success?: number;
+  name?: string;
+  tagids?: number[];
+  assets?: {
+    asset_url_format?: string;
+    header?: string;
+    library_capsule_2x?: string;
+    library_capsule?: string;
+    library_hero?: string;
+  };
+};
+
+/**
+ * Newer games store artwork under hashed paths
+ * (store_item_assets/steam/apps/<appid>/<sha>/header.jpg), so the old
+ * `/steam/apps/<appid>/library_600x900.jpg` URLs 404 for them. GetItems
+ * returns the exact current filenames. Chunked; each chunk cached a day.
+ */
+export async function getStoreItems(appids: number[]): Promise<Map<number, StoreItem>> {
+  const unique = [...new Set(appids)].sort((a, b) => a - b);
+  const chunks: number[][] = [];
+  for (let i = 0; i < unique.length; i += 50) chunks.push(unique.slice(i, i + 50));
+
+  const results = await Promise.all(
+    chunks.map(async (ids) => {
+      const input = {
+        ids: ids.map((appid) => ({ appid })),
+        context: { language: "english", country_code: "US", steam_realm: 1 },
+        data_request: { include_assets: true, include_tag_count: 8 },
+      };
+      const url = `${API_BASE}/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
+      try {
+        const data = await fetchJson<{ response?: { store_items?: RawStoreItem[] } }>(url, TTL.storeItems);
+        return data.response?.store_items ?? [];
+      } catch {
+        return [];
+      }
+    })
+  );
+
+  const map = new Map<number, StoreItem>();
+  for (const it of results.flat()) {
+    const appid = it.appid ?? it.id;
+    if (typeof appid !== "number") continue;
+    const legacy = legacyArt(appid);
+    const a = it.assets;
+    const fmt = a?.asset_url_format;
+    const asset = (file?: string) => (fmt && file ? ASSET_BASE + fmt.replace("${FILENAME}", file) : null);
+    map.set(appid, {
+      appid,
+      name: it.success === 1 ? (it.name ?? null) : null,
+      tagids: it.tagids ?? [],
+      art: {
+        header: asset(a?.header) ?? legacy.header,
+        portrait: asset(a?.library_capsule_2x) ?? asset(a?.library_capsule) ?? legacy.portrait,
+        hero: asset(a?.library_hero) ?? legacy.hero,
+      },
+    });
+  }
+  return map;
+}
+
+export async function getTagNames(): Promise<Map<number, string>> {
+  try {
+    const data = await fetchJson<{ response?: { tags?: { tagid: number; name: string }[] } }>(
+      `${API_BASE}/IStoreService/GetTagList/v1/?language=english`,
+      TTL.tags
+    );
+    return new Map((data.response?.tags ?? []).map((t) => [t.tagid, t.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+
+function sum<T>(xs: T[], f: (x: T) => number): number {
+  let s = 0;
+  for (const x of xs) s += f(x);
+  return s;
+}
+

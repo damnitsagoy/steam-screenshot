@@ -1,11 +1,9 @@
 /**
  * Minimal Steam OpenID 2.0 helper.
  *
- * Flow:
- *  1. Redirect user to buildLoginUrl(returnTo).
- *  2. Steam redirects back with OpenID params.
- *  3. Call verifyCallback(searchParams) -> returns the authenticated SteamID64
- *     (or null if verification failed).
+ *  1. Redirect the user to buildLoginUrl(returnTo, realm).
+ *  2. Steam redirects back with openid.* params.
+ *  3. verifyCallback() asks Steam to confirm them and returns the SteamID64.
  */
 
 const STEAM_OPENID_ENDPOINT = "https://steamcommunity.com/openid/login";
@@ -23,35 +21,38 @@ export function buildLoginUrl(returnTo: string, realm: string): string {
 }
 
 /**
- * Verify the OpenID response from Steam.
- * Returns the SteamID64 if valid, otherwise null.
+ * Returns the SteamID64 if Steam confirms the assertion, otherwise null.
+ * `expectedReturnTo` must be the exact callback URL we sent: without that
+ * check, an assertion issued for some other site's realm could be replayed
+ * against ours.
  */
-export async function verifyCallback(
-  params: URLSearchParams
-): Promise<string | null> {
-  // Echo all openid.* params back to Steam with mode=check_authentication.
+export async function verifyCallback(params: URLSearchParams, expectedReturnTo: string): Promise<string | null> {
+  if (params.get("openid.mode") !== "id_res") return null;
+  if (params.get("openid.op_endpoint") !== STEAM_OPENID_ENDPOINT) return null;
+  const returnTo = params.get("openid.return_to") ?? "";
+  if (returnTo.split("?")[0] !== expectedReturnTo) return null;
+
+  const claimedId = params.get("openid.claimed_id") ?? "";
+  if (claimedId !== params.get("openid.identity")) return null;
+  const match = claimedId.match(/^https:\/\/steamcommunity\.com\/openid\/id\/(\d{17})$/);
+  if (!match) return null;
+
   const body = new URLSearchParams();
-  for (const [k, v] of params.entries()) {
-    if (k.startsWith("openid.")) body.set(k, v);
-  }
+  for (const [k, v] of params.entries()) if (k.startsWith("openid.")) body.set(k, v);
   body.set("openid.mode", "check_authentication");
 
-  const res = await fetch(STEAM_OPENID_ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: body.toString(),
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-
-  const text = await res.text();
-  const isValid = /is_valid\s*:\s*true/i.test(text);
-  if (!isValid) return null;
-
-  // claimed_id is of the form https://steamcommunity.com/openid/id/<SteamID64>
-  const claimedId = params.get("openid.claimed_id") ?? "";
-  const match = claimedId.match(
-    /^https?:\/\/steamcommunity\.com\/openid\/id\/(\d+)$/
-  );
-  return match ? match[1] : null;
+  try {
+    const res = await fetch(STEAM_OPENID_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return null;
+    const text = await res.text();
+    return /(^|\n)is_valid\s*:\s*true/i.test(text) ? match[1] : null;
+  } catch {
+    return null;
+  }
 }

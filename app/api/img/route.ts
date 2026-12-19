@@ -27,6 +27,11 @@ const ALLOWED_HOSTS = new Set([
   "avatars.cloudflare.steamstatic.com",
   "steamcdn-a.akamaihd.net",
   "community.cloudflare.steamstatic.com",
+  // current store art (hashed asset paths) and avatars
+  "shared.akamai.steamstatic.com",
+  "shared.fastly.steamstatic.com",
+  "avatars.akamai.steamstatic.com",
+  "avatars.fastly.steamstatic.com",
 ]);
 
 export async function GET(req: Request) {
