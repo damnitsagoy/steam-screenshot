@@ -264,11 +264,15 @@ export type GameArt = {
   hero: string;
 };
 
+/** Full (non-sale) store price in hundredths of the region's currency. */
+export type GamePrice = { hundredths: number; free: boolean };
+
 export type StoreItem = {
   appid: number;
   name: string | null;
   tagids: number[];
   art: GameArt;
+  price: GamePrice | null;
 };
 
 /** Legacy un-hashed paths. Fine for old games, 404 for many newer ones. */
@@ -286,6 +290,8 @@ type RawStoreItem = {
   id?: number;
   success?: number;
   name?: string;
+  is_free?: boolean;
+  best_purchase_option?: { final_price_in_cents?: string; original_price_in_cents?: string };
   tagids?: number[];
   assets?: {
     asset_url_format?: string;
@@ -302,7 +308,7 @@ type RawStoreItem = {
  * `/steam/apps/<appid>/library_600x900.jpg` URLs 404 for them. GetItems
  * returns the exact current filenames. Chunked; each chunk cached a day.
  */
-export async function getStoreItems(appids: number[]): Promise<Map<number, StoreItem>> {
+export async function getStoreItems(appids: number[], countryCode = "US"): Promise<Map<number, StoreItem>> {
   const unique = [...new Set(appids)].sort((a, b) => a - b);
   const chunks: number[][] = [];
   for (let i = 0; i < unique.length; i += 50) chunks.push(unique.slice(i, i + 50));
@@ -311,7 +317,7 @@ export async function getStoreItems(appids: number[]): Promise<Map<number, Store
     chunks.map(async (ids) => {
       const input = {
         ids: ids.map((appid) => ({ appid })),
-        context: { language: "english", country_code: "US", steam_realm: 1 },
+        context: { language: "english", country_code: countryCode, steam_realm: 1 },
         data_request: { include_assets: true, include_tag_count: 8 },
       };
       const url = `${API_BASE}/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`;
@@ -336,6 +342,7 @@ export async function getStoreItems(appids: number[]): Promise<Map<number, Store
       appid,
       name: it.success === 1 ? (it.name ?? null) : null,
       tagids: it.tagids ?? [],
+      price: priceOf(it),
       art: {
         header: asset(a?.header) ?? legacy.header,
         portrait: asset(a?.library_capsule_2x) ?? asset(a?.library_capsule) ?? legacy.portrait,
@@ -344,6 +351,15 @@ export async function getStoreItems(appids: number[]): Promise<Map<number, Store
     });
   }
   return map;
+}
+
+function priceOf(it: RawStoreItem): GamePrice | null {
+  if (it.is_free) return { hundredths: 0, free: true };
+  const b = it.best_purchase_option;
+  // original_* is only present while discounted; it's the full price.
+  const raw = b?.original_price_in_cents ?? b?.final_price_in_cents;
+  const n = raw ? Number(raw) : NaN;
+  return Number.isFinite(n) && n > 0 ? { hundredths: n, free: false } : null;
 }
 
 export async function getTagNames(): Promise<Map<number, string>> {

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
+import { pickRegion } from "@/lib/currency";
 import WrappedStudio from "@/components/WrappedStudio";
 import { defaultYear, loadWrapped } from "@/lib/yearInReview";
 
 type Params = { steamid: string };
-type Search = { year?: string };
+type Search = { year?: string; cc?: string };
 
 export const metadata: Metadata = { title: "Your Steam Wrapped" };
 
@@ -20,12 +22,16 @@ export default async function WrappedPage({
   if (!/^\d{17}$/.test(steamid)) notFound();
 
   const latest = defaultYear();
-  const asked = Number((await searchParams).year);
+  const sp = await searchParams;
+  const asked = Number(sp.year);
+  // Prices in the visitor's store region (Vercel sets the country header),
+  // unless they picked one.
+  const region = pickRegion(sp.cc ?? (await headers()).get("x-vercel-ip-country"));
   // Steam Replay started in 2022.
   const year = Number.isInteger(asked) && asked >= 2022 && asked <= latest ? asked : latest;
   const years = Array.from({ length: latest - 2022 + 1 }, (_, i) => latest - i);
 
-  const res = await loadWrapped(steamid, year);
+  const res = await loadWrapped(steamid, year, region);
   if (!res.ok) {
     if (res.reason === "no-profile") notFound();
     return <PrivateNotice year={year} years={years} />;

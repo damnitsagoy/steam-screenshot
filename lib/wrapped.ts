@@ -29,6 +29,8 @@ export type WrappedGame = {
   streakDays: number | null;
   tagids: number[];
   art: GameArt | null;
+  /** Full store price today (not what the user paid). null = unknown */
+  price: { hundredths: number; free: boolean } | null;
 };
 
 export type WrappedBase = {
@@ -47,6 +49,8 @@ export type WrappedBase = {
     controllerPct: number | null;
   };
   tagNames: Record<number, string>;
+  /** store region the prices are in, see lib/currency.ts */
+  region: string;
 };
 
 export type CustomGame = { id: number; name: string; hours: number };
@@ -101,6 +105,7 @@ export type WrappedView = {
   status: Status;
   estimated: boolean;
   palette: PaletteKey;
+  region: string;
 };
 
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -136,6 +141,7 @@ export function derive(base: WrappedBase, edits: Edits): WrappedView {
       streakDays: null,
       tagids: [],
       art: null,
+      price: null,
       hours: Math.max(0, c.hours),
       share: 0,
       estimated: false,
@@ -203,6 +209,7 @@ export function derive(base: WrappedBase, edits: Edits): WrappedView {
     status: { key: "", title: "", line: "", proof: "" },
     estimated: games.some((g) => g.estimated),
     palette: edits.palette ?? "loud",
+    region: base.region,
   };
   view.status = pickStatus(view);
   return view;

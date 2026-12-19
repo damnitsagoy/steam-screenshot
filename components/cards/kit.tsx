@@ -204,8 +204,9 @@ export function Mark({ year, color, style }: { year: number; color: string; styl
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, color, ...style }}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-        <circle cx="9" cy="9" r="8" fill="none" stroke={color} strokeWidth="2" />
-        <circle cx="9" cy="9" r="3" fill={color} />
+        <rect x="1" y="2" width="16" height="3.4" fill={color} />
+        <rect x="1" y="7.3" width="11" height="3.4" fill={color} />
+        <rect x="1" y="12.6" width="6" height="3.4" fill={color} />
       </svg>
       <span style={{ ...wide(112, 800), fontSize: 14, letterSpacing: "-0.01em" }}>wrapped/{year}</span>
     </div>

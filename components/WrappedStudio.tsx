@@ -5,6 +5,7 @@ import ScaleToFit from "./ScaleToFit";
 import { CARDS } from "./cards";
 import { CARD_H, CARD_W } from "./cards/kit";
 import { PALETTES } from "./cards/theme";
+import { REGIONS } from "@/lib/currency";
 import { canShareFiles, captureCard, downloadBlob, shareFiles, zipFiles } from "@/lib/capture";
 import {
   EMPTY_EDITS,
@@ -73,7 +74,7 @@ export default function WrappedStudio({ base, years }: Props) {
           <div>
             <div className="text-sm font-semibold">{view.name}</div>
             <div className="text-xs text-white/50">
-              {base.source === "replay" ? `Steam Replay data · ${base.windowLabel}` : `Library data · ${base.windowLabel}`}
+              {base.source === "replay" ? `Steam Replay data, ${base.windowLabel}` : `Library data, ${base.windowLabel}`}
             </div>
           </div>
         </div>
@@ -81,7 +82,7 @@ export default function WrappedStudio({ base, years }: Props) {
           {years.map((y) => (
             <a
               key={y}
-              href={`?year=${y}`}
+              href={`?year=${y}&cc=${base.region}`}
               className={`rounded-full px-3 py-1.5 ${y === base.year ? "bg-white text-black" : "text-white/60 hover:text-white"}`}
             >
               {y}
@@ -212,13 +213,31 @@ function Editor({
             );
           })}
         </div>
+        <div className="mt-3 text-xs text-white/50">Prices in</div>
+        <select
+          value={base.region}
+          onChange={(e) => {
+            // Prices come from the server, so reload in the new region; the
+            // hash keeps the edits.
+            const url = new URL(location.href);
+            url.searchParams.set("cc", e.target.value);
+            location.assign(url.toString());
+          }}
+          className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/30"
+        >
+          {Object.entries(REGIONS).map(([cc, r]) => (
+            <option key={cc} value={cc} className="bg-neutral-900">
+              {r.label}
+            </option>
+          ))}
+        </select>
       </Panel>
 
       <Panel
         title={`Games played in ${base.year}`}
         right={
           <span className="text-xs text-white/50">
-            {keptCount} kept · {hidden.size} hidden
+            {keptCount} kept, {hidden.size} hidden
           </span>
         }
       >
@@ -282,8 +301,8 @@ function Editor({
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm">{g.name}</div>
                   <div className="text-[11px] text-white/40">
-                    {g.seconds !== null ? `${fmtHours(h)}h in ${base.year}` : `${fmtHours(h)}h lifetime · placeholder`}
-                    {g.newThisYear ? " · new" : ""}
+                    {g.seconds !== null ? `${fmtHours(h)}h in ${base.year}` : `${fmtHours(h)}h lifetime (placeholder)`}
+                    {g.newThisYear ? ", new" : ""}
                   </div>
                 </div>
                 <input
@@ -426,7 +445,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="text-xs text-white/50">
-          {cards.length} cards · 1080×1920 PNG · {view.estimated ? "some hours are placeholders" : "hours from Steam"}
+          {cards.length} cards, 1080×1920 PNG, {view.estimated ? "some hours are placeholders" : "hours from Steam"}
         </div>
         <button
           onClick={saveAll}
@@ -448,7 +467,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
             </div>
             <figcaption className="mt-2 flex items-center justify-between text-xs text-white/60">
               <span>
-                {String(i + 1).padStart(2, "0")} · {c.label}
+                {String(i + 1).padStart(2, "0")}  {c.label}
               </span>
               <button
                 onClick={() => saveOne(c.key, i)}

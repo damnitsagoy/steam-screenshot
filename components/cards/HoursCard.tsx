@@ -57,7 +57,9 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
                 gap: 6,
               }}
             >
-              <div style={{ width: 10, height: 10, borderRadius: 5, background: sw.fg, border: `2px solid ${sw.bg}`, flexShrink: 0 }} />
+              <svg width="12" height="11" viewBox="0 0 12 11" style={{ flexShrink: 0 }} aria-hidden>
+                <path d="M6 0.5 L11.5 10.5 H0.5 Z" fill={sw.fg} stroke={sw.bg} strokeWidth="1.2" strokeLinejoin="round" />
+              </svg>
               <div
                 style={{
                   fontFamily: font.mono,
@@ -68,7 +70,7 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
                   letterSpacing: "0.04em",
                 }}
               >
-                {clampName(p.label!, 20).toUpperCase()} · {fmtHours(v.games[i].hours)}H
+                {clampName(p.label!, 20).toUpperCase()} / {fmtHours(v.games[i].hours)}H
               </div>
             </div>
           );
