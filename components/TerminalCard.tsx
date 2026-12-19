@@ -1,16 +1,20 @@
-import {
-  minutesToHours,
-  proxied,
-  steamImg,
-  type PlayerSummary,
-  type SteamGame,
-  type Range,
-} from "@/lib/steam";
+import { minutesToHours } from "@/lib/format";
+import { proxied, type Range } from "@/lib/proxy";
 import Barcode from "@/components/Barcode";
 
+/** One row on the card. `minutes` is already the right number for the range. */
+export type CardGame = {
+  appid: number;
+  name: string;
+  minutes: number;
+  /** current store artwork (hashed paths), see getStoreItems */
+  header: string;
+  hero: string;
+};
+
 type Props = {
-  player: PlayerSummary;
-  games: SteamGame[];
+  player: { personaname: string; avatarfull: string };
+  games: CardGame[];
   range: Range;
   rangeLabel: string;
   approximate: boolean;
@@ -30,16 +34,12 @@ export default function TerminalCard({
 }: Props) {
   const top = games.slice(0, 5);
 
-  // For all-time, always use playtime_forever. For other ranges, use
-  // playtime_2weeks (which holds the estimated/actual window playtime).
-  const getMinutes = (g: SteamGame) =>
-    range === "all" ? g.playtime_forever : (g.playtime_2weeks ?? g.playtime_forever);
+  const getMinutes = (g: CardGame) => g.minutes;
 
   const maxMinutes = Math.max(1, ...top.map(getMinutes));
   const totalHours = minutesToHours(totalMinutes);
   const gamesPlayedCount = games.length;
-  const uniqueCount = games.length;
-  const heroAppid = top[0]?.appid;
+  const heroSrc = top[0]?.hero;
 
   const year = new Date().getFullYear();
   const dateRange = computeDateRange(range);
@@ -61,12 +61,12 @@ export default function TerminalCard({
       </div>
 
       {/* Hero artwork */}
-      {heroAppid && (
+      {heroSrc && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             aria-hidden
-            src={steamImg.libraryHero(heroAppid)}
+            src={proxied(heroSrc)}
             crossOrigin="anonymous"
             alt=""
             className="pointer-events-none absolute inset-x-0 top-0 z-0 w-full object-cover"
@@ -144,8 +144,8 @@ export default function TerminalCard({
             color="text-accent-yellow"
           />
           <Stat
-            value={uniqueCount.toString()}
-            label="Unique Titles"
+            value={`${totalMinutes > 0 && top[0] ? Math.round((top[0].minutes / totalMinutes) * 100) : 0}%`}
+            label="On your top game"
             color="text-accent-green"
           />
         </div>
@@ -181,7 +181,7 @@ export default function TerminalCard({
                     <div className="relative h-[42px] w-[90px] shrink-0 overflow-hidden rounded-md ring-1 ring-white/10">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={steamImg.capsule(g.appid)}
+                        src={proxied(g.header)}
                         alt={g.name}
                         crossOrigin="anonymous"
                         className="h-full w-full object-cover"

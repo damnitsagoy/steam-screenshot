@@ -1,3 +1,4 @@
+import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
@@ -6,7 +7,7 @@ const MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 
 function getSecret(): string {
   const s = process.env.SESSION_SECRET;
-  if (!s) throw new Error("SESSION_SECRET is not set");
+  if (!s || s.length < 32) throw new Error("SESSION_SECRET must be set (32+ characters)");
   return s;
 }
 
@@ -23,19 +24,24 @@ function safeEqualHex(a: string, b: string): boolean {
   }
 }
 
-/** Encode a SteamID64 into a signed cookie string: "<id>.<sig>" */
-export function encodeSession(steamId: string): string {
-  return `${steamId}.${sign(steamId)}`;
+/**
+ * "<steamid>.<issuedAt>.<sig>". The issue time is signed too, so the
+ * server enforces expiry itself instead of trusting the browser to drop an
+ * old cookie (a copied cookie used to stay valid forever).
+ */
+export function encodeSession(steamId: string, now = Date.now()): string {
+  const payload = `${steamId}.${Math.floor(now / 1000)}`;
+  return `${payload}.${sign(payload)}`;
 }
 
-export function decodeSession(raw: string | undefined): string | null {
+export function decodeSession(raw: string | undefined, now = Date.now()): string | null {
   if (!raw) return null;
-  const dot = raw.lastIndexOf(".");
-  if (dot <= 0) return null;
-  const id = raw.slice(0, dot);
-  const sig = raw.slice(dot + 1);
-  if (!/^\d+$/.test(id)) return null;
-  if (!safeEqualHex(sig, sign(id))) return null;
+  const parts = raw.split(".");
+  if (parts.length !== 3) return null;
+  const [id, iat, sig] = parts;
+  if (!/^\d{17}$/.test(id) || !/^\d+$/.test(iat)) return null;
+  if (!safeEqualHex(sig, sign(`${id}.${iat}`))) return null;
+  if (now / 1000 - Number(iat) > MAX_AGE_SECONDS) return null;
   return id;
 }
 
@@ -57,5 +63,9 @@ export async function clearSessionCookie() {
 
 export async function getSessionSteamId(): Promise<string | null> {
   const jar = await cookies();
-  return decodeSession(jar.get(COOKIE_NAME)?.value);
+  try {
+    return decodeSession(jar.get(COOKIE_NAME)?.value);
+  } catch {
+    return null; // missing secret shouldn't take the landing page down
+  }
 }
