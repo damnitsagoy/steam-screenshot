@@ -8,13 +8,13 @@ import { swatch } from "./theme";
 export default function StatusCard({ v }: { v: WrappedView }) {
   const sw = swatch(v.palette, "status");
   const s = v.status;
-  const unit = `${s.title.toUpperCase()} / ${v.year} / `;
+  const unit = `${s.title.toUpperCase()} / ${v.period.label.toUpperCase()} / `;
   const ring = unit.repeat(Math.max(2, Math.ceil(64 / unit.length)));
   const circumference = 2 * Math.PI * 150;
   return (
     <Shell id="card-status" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>05 / player status</Kicker>
       </div>
 

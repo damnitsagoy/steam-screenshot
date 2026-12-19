@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtDate, fmtHours, type WrappedView } from "@/lib/wrapped";
-import { Art, Kicker, Mark, Shell, fitSize, wide } from "./kit";
+import { Art, Kicker, Mark, Shell, fitLine, fitSize, wide } from "./kit";
 import { swatch } from "./theme";
 
 /** Slide 1: the first game you launched this year, as a taped-in photo. */
@@ -9,25 +9,26 @@ export default function IntroCard({ v }: { v: WrappedView }) {
   const sw = swatch(v.palette, "intro");
   const g = v.intro!;
   const title = g.name;
+  const line1 = `Your ${v.period.name}`;
   return (
     <Shell id="card-intro" sw={sw}>
       <div style={{ position: "absolute", inset: 0, padding: "34px 34px 30px", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Mark year={v.year} color={sw.fg} />
+          <Mark label={v.period.mark} color={sw.fg} />
           <Kicker color={sw.muted}>01 / intro game</Kicker>
         </div>
 
         <div
           style={{
             ...wide(125, 900),
-            fontSize: 50,
+            fontSize: fitLine(line1.toUpperCase(), 50),
             lineHeight: 0.9,
             letterSpacing: "-0.03em",
             marginTop: 34,
             textTransform: "uppercase",
           }}
         >
-          Your year
+          {line1}
           <br />
           started with
         </div>
@@ -57,7 +58,7 @@ export default function IntroCard({ v }: { v: WrappedView }) {
                 color: "#2a2a2a",
               }}
             >
-              {g.firstPlayed ? fmtDate(g.firstPlayed) : ""}, {v.year}
+              {g.firstPlayed ? `${fmtDate(g.firstPlayed)}, ${v.year}` : v.period.label}
             </div>
           </div>
           <Tape style={{ left: 118, top: 14, transform: "rotate(-18deg)" }} />
@@ -76,7 +77,7 @@ export default function IntroCard({ v }: { v: WrappedView }) {
           {title}
         </div>
         <div style={{ marginTop: 10, fontSize: 16, color: sw.muted, lineHeight: 1.35 }}>
-          First launch of {v.year}. You went on to play it for {fmtHours(g.hours)} hours.
+          First launch of {v.period.label}. You went on to play it for {fmtHours(g.hours)} hours{v.period.full ? "" : ` that ${v.period.noun}`}.
         </div>
       </div>
     </Shell>

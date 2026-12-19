@@ -16,6 +16,10 @@ recent-activity card (7 days / 2 weeks / 1 month / all time).
   and player status all recompute from what you keep.
 - Edits persist in localStorage and in the URL hash (`#e=…`), so a link
   restores the exact same cards on another device.
+- Any period, not just the year: pick a year (2022 onward), then the full
+  year, a quarter or a single month. Month and quarter recaps use Steam's
+  exact per-month split. Streaks and achievements only exist for the full year,
+  so those stats are hidden in shorter recaps.
 - Three palettes: Loud, Ink, Steam.
 - Fallback: if the Replay is private but game details are public (and
   `STEAM_API_KEY` is set), it lists library games launched that year with

@@ -42,9 +42,9 @@ export default function ReceiptCard({ v, seed }: { v: WrappedView; seed: string 
       >
         <div style={{ textAlign: "center" }}>
           <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: "0.08em" }}>STEAM WRAPPED</div>
-          <div>THE {v.year} RECEIPT</div>
+          <div>THE {v.period.label.toUpperCase()} RECEIPT</div>
           <div style={{ marginTop: 6 }}>CUSTOMER: {clampName(v.name, 22).toUpperCase()}</div>
-          <div>ORDER #{seed.slice(-6)}-{v.year}</div>
+          <div>ORDER #{seed.slice(-6)}-{v.period.mark.toUpperCase()}</div>
           <div>{v.windowLabel.toUpperCase()}</div>
         </div>
         <Rule />
@@ -78,7 +78,7 @@ export default function ReceiptCard({ v, seed }: { v: WrappedView; seed: string 
         <div style={{ textAlign: "center", marginTop: 6 }}>
           <div>STATUS: {v.status.title.toUpperCase()}</div>
           <div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}>
-            <Barcode value={seed + v.year} color={ink} width={220} height={50} />
+            <Barcode value={seed + v.period.mark} color={ink} width={220} height={50} />
           </div>
           <div style={{ marginTop: 6 }}>THANK YOU FOR PLAYING</div>
           <div>NO REFUNDS ON TIME SPENT</div>

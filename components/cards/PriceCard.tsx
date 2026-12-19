@@ -39,7 +39,7 @@ export default function PriceCard({ v }: { v: WrappedView }) {
   return (
     <Shell id="card-price" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>price check</Kicker>
       </div>
 
@@ -48,7 +48,7 @@ export default function PriceCard({ v }: { v: WrappedView }) {
           Price check
         </div>
         <div style={{ fontFamily: font.serif, fontStyle: "italic", fontSize: 22, marginTop: 8, color: sw.muted }}>
-          My {v.year} games, most expensive first.
+          My {v.period.label} games, most expensive first.
         </div>
       </div>
 

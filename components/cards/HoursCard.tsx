@@ -77,13 +77,13 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
         })}
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>02 / time played</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 30, right: 30, bottom: 34 }}>
         <Kicker color={sw.fg} style={{ marginBottom: 6, background: sw.bg, display: "inline-block", padding: "2px 4px" }}>
-          The topography of your year
+          The topography of your {v.period.noun}
         </Kicker>
         <div style={{ ...wide(70, 900), fontSize: 196, lineHeight: 0.8, letterSpacing: "-0.05em" }}>
           {v.estimated ? "~" : ""}

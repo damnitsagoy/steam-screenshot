@@ -9,6 +9,7 @@ import { REGIONS } from "@/lib/currency";
 import { canShareFiles, captureCard, downloadBlob, shareFiles, zipFiles } from "@/lib/capture";
 import {
   EMPTY_EDITS,
+  availablePeriods,
   decodeEdits,
   derive,
   encodeEdits,
@@ -102,6 +103,8 @@ export default function WrappedStudio({ base, years }: Props) {
         </p>
       )}
 
+      <PeriodPicker base={base} current={view.period.key} onPick={(period) => setEdits((e) => ({ ...e, period: period === "year" ? undefined : period }))} />
+
       <div className="mt-4 flex gap-2 lg:hidden">
         {(["cards", "games"] as const).map((t) => (
           <button
@@ -125,6 +128,44 @@ export default function WrappedStudio({ base, years }: Props) {
             <div className="py-20 text-center text-sm text-white/40">Loading your year…</div>
           )}
         </section>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Period picker                                                       */
+/* ------------------------------------------------------------------ */
+
+function PeriodPicker({ base, current, onPick }: { base: WrappedBase; current: string; onPick: (key: string) => void }) {
+  const periods = useMemo(() => availablePeriods(base), [base]);
+  if (periods.length === 1) return null; // library data has no monthly split
+  const chip = (p: (typeof periods)[number]) => (
+    <button
+      key={p.key}
+      disabled={!p.hasData}
+      onClick={() => onPick(p.key)}
+      title={p.hasData ? undefined : "Nothing played"}
+      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+        current === p.key
+          ? "bg-white text-black"
+          : p.hasData
+            ? "bg-white/5 text-white/75 hover:bg-white/10"
+            : "cursor-not-allowed text-white/20"
+      }`}
+    >
+      {p.short}
+    </button>
+  );
+  return (
+    <div className="mt-4">
+      <div className="mb-1.5 text-xs text-white/50">Recap of {base.year}: whole year, a quarter or one month</div>
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {chip(periods[0])}
+        <span className="mx-1 h-4 w-px shrink-0 bg-white/15" />
+        {periods.slice(1, 5).map(chip)}
+        <span className="mx-1 h-4 w-px shrink-0 bg-white/15" />
+        {periods.slice(5).map(chip)}
       </div>
     </div>
   );
@@ -243,7 +284,7 @@ function Editor({
       >
         <p className="mb-3 text-xs leading-relaxed text-white/50">
           Untick anything you don&apos;t want counted (idle games, wallpaper tools, the one you&apos;re embarrassed
-          about). Totals, rankings, months and your status only count what you keep. Type hours to override.
+          about). Totals, rankings, months and your status only count what you keep. Type hours to override (hours you type are for the whole year; month and quarter recaps scale from them).
         </p>
         <div className="mb-2 flex gap-2">
           <input
@@ -401,7 +442,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
     );
   }
 
-  const fileName = (i: number, key: string) => `wrapped-${view.year}-${String(i + 1).padStart(2, "0")}-${key}.png`;
+  const fileName = (i: number, key: string) => `wrapped-${view.period.mark}-${String(i + 1).padStart(2, "0")}-${key}.png`;
 
   async function render(key: string, i: number): Promise<File> {
     const node = document.getElementById(`card-${key}`);
@@ -426,7 +467,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
   const saveOne = (key: string, i: number) =>
     run(key, async () => {
       const f = await render(key, i);
-      if (canShare && (await shareFiles([f], `My ${view.year} on Steam`))) return;
+      if (canShare && (await shareFiles([f], `My ${view.period.label} on Steam`))) return;
       downloadBlob(f, f.name);
     });
 
@@ -437,8 +478,8 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
         if (abort.current) return;
         files.push(await render(cards[i].key, i)); // sequential: keeps memory flat on phones
       }
-      if (canShare && (await shareFiles(files, `My ${view.year} on Steam`))) return;
-      downloadBlob(await zipFiles(files), `wrapped-${view.year}.zip`);
+      if (canShare && (await shareFiles(files, `My ${view.period.label} on Steam`))) return;
+      downloadBlob(await zipFiles(files), `wrapped-${view.period.mark}.zip`);
     });
 
   return (

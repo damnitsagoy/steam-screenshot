@@ -49,7 +49,7 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
   return (
     <Shell id="card-timeline" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>time machine</Kicker>
       </div>
 

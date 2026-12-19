@@ -121,15 +121,27 @@ async function fromReplay(
   const totalSeconds = pt.total_stats?.total_playtime_seconds ?? 0;
 
   // Exact per-game seconds, sessions, monthly split and first launch.
-  const perGame = new Map<number, { seconds: number; sessions: number; months: number[]; first: number | null }>();
+  const perGame = new Map<
+    number,
+    { seconds: number; sessions: number; months: number[]; monthSessions: number[]; monthFirst: (number | null)[]; first: number | null }
+  >();
   (pt.months ?? []).forEach((m, idx) => {
     const monthIndex = m.rtime_month ? new Date(m.rtime_month * 1000).getUTCMonth() : idx;
     for (const g of m.appid ?? []) {
-      const e = perGame.get(g.appid) ?? { seconds: 0, sessions: 0, months: new Array(12).fill(0), first: null };
+      const e = perGame.get(g.appid) ?? {
+        seconds: 0,
+        sessions: 0,
+        months: new Array(12).fill(0),
+        monthSessions: new Array(12).fill(0),
+        monthFirst: new Array(12).fill(null),
+        first: null,
+      };
       const sec = g.stats?.total_playtime_seconds ?? 0;
       e.seconds += sec;
       e.sessions += g.stats?.total_sessions ?? 0;
       e.months[monthIndex] += sec;
+      e.monthSessions[monthIndex] += g.stats?.total_sessions ?? 0;
+      if (g.rtime_first_played) e.monthFirst[monthIndex] = Math.min(e.monthFirst[monthIndex] ?? Infinity, g.rtime_first_played);
       if (g.rtime_first_played && (e.first === null || g.rtime_first_played < e.first)) e.first = g.rtime_first_played;
       perGame.set(g.appid, e);
     }
@@ -156,6 +168,8 @@ async function fromReplay(
       newThisYear: Boolean(g.new_this_year),
       releaseDate: g.rtime_release_date ?? null,
       months: exact?.months ?? null,
+      monthSessions: exact?.monthSessions ?? null,
+      monthFirst: exact?.monthFirst ?? null,
       streakDays: t?.playtime_streak?.longest_consecutive_days ?? null,
       tagids: it?.tagids ?? [],
       art: it?.art ?? legacyArt(g.appid),
@@ -213,6 +227,8 @@ async function fromLibrary(
       newThisYear: false,
       releaseDate: null,
       months: null,
+      monthSessions: null,
+      monthFirst: null,
       streakDays: null,
       tagids: it?.tagids ?? [],
       art: it?.art ?? legacyArt(g.appid),
