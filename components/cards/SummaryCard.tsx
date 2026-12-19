@@ -12,7 +12,7 @@ export default function SummaryCard({ v }: { v: WrappedView }) {
   return (
     <Shell id="card-summary" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>{v.name}</Kicker>
       </div>
 

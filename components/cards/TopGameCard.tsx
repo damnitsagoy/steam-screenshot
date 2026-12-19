@@ -10,7 +10,7 @@ export default function TopGameCard({ v }: { v: WrappedView }) {
   const g = v.games[0];
   const stats: [string, string][] = [
     ["Hours", fmtHours(g.hours)],
-    ["Of your year", pct(g.share)],
+    [`Of your ${v.period.noun}`, pct(g.share)],
   ];
   if (g.sessions) stats.push(["Sessions", g.sessions.toLocaleString("en-US")]);
   if (g.streakDays) stats.push(["Day streak", String(g.streakDays)]);
@@ -30,7 +30,7 @@ export default function TopGameCard({ v }: { v: WrappedView }) {
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color="#ffffff" />
+        <Mark label={v.period.mark} color="#ffffff" />
         <Kicker color="rgba(255,255,255,0.8)">03 / number one</Kicker>
       </div>
 

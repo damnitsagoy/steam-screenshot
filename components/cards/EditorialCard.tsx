@@ -36,9 +36,9 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
         style={{
           position: "absolute",
           left: 26,
-          right: 26,
+          width: 112,
           top: 160,
-          display: "flex",
+          lineHeight: 1.4,
           fontFamily: font.mono,
           fontSize: 11,
           letterSpacing: "0.12em",
@@ -46,11 +46,9 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
           borderTop: `1px solid ${sw.fg}`,
           paddingTop: 6,
           color: sw.fg,
-          width: 118,
-          whiteSpace: "nowrap",
         }}
       >
-        <span>The {v.year} issue</span>
+        <span>The {v.period.label} issue</span>
       </div>
 
       {/* Cover lines, left column */}
@@ -67,7 +65,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
       {/* Cover story */}
       <div style={{ position: "absolute", left: 26, right: 26, top: 652 }}>
         <div style={{ fontFamily: font.mono, fontSize: 11, color: sw.accent, letterSpacing: "0.12em", textTransform: "uppercase" }}>
-          Cover story: {pct(g1.share)} of the year
+          Cover story: {pct(g1.share)} of the {v.period.noun}
         </div>
         <div style={{ fontFamily: font.serif, fontSize: 52, lineHeight: 0.95, letterSpacing: "-0.02em", marginTop: 8 }}>
           {clampName(g1.name, 30)}: <span style={{ fontStyle: "italic" }}>{fmtHours(g1.hours)} hours and counting.</span>

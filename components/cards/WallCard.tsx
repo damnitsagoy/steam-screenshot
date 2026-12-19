@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtHours, type WrappedView } from "@/lib/wrapped";
-import { Art, Kicker, Mark, Shell, font, wide } from "./kit";
+import { Art, Kicker, Mark, Shell, fitLine, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 const GRID_W = 472;
@@ -23,15 +23,19 @@ export default function WallCard({ v }: { v: WrappedView }) {
   return (
     <Shell id="card-wall" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>the collection</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 78 }}>
-        <div style={{ ...wide(125, 900), fontSize: 40, lineHeight: 0.92, letterSpacing: "-0.03em", textTransform: "uppercase" }}>
-          Everything I
-          <br />
-          played in {v.year}
+        <div style={{ ...wide(125, 900), lineHeight: 0.92, letterSpacing: "-0.03em", textTransform: "uppercase", whiteSpace: "nowrap" }}>
+          <div style={{ fontSize: v.period.full ? 40 : fitLine("EVERYTHING I PLAYED", 40) }}>
+            {v.period.full ? "Everything I" : "Everything I played"}
+          </div>
+          <div style={{ fontSize: fitLine(v.period.full ? `PLAYED IN ${v.period.label}` : `IN ${v.period.label}`, 40) }}>
+            {v.period.full ? "played in " : "in "}
+            {v.period.label}
+          </div>
         </div>
       </div>
 

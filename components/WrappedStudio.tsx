@@ -9,6 +9,8 @@ import { REGIONS } from "@/lib/currency";
 import { canShareFiles, captureCard, downloadBlob, shareFiles, zipFiles } from "@/lib/capture";
 import {
   EMPTY_EDITS,
+  MONTH_NAMES,
+  availablePeriods,
   decodeEdits,
   derive,
   encodeEdits,
@@ -74,24 +76,13 @@ export default function WrappedStudio({ base, years }: Props) {
           <div>
             <div className="text-sm font-semibold">{view.name}</div>
             <div className="text-xs text-white/50">
-              {base.source === "replay" ? `Steam Replay data, ${base.windowLabel}` : `Library data, ${base.windowLabel}`}
+              {base.source === "replay" ? `Steam Replay data, ${view.period.window}` : `Library data, ${base.windowLabel}`}
             </div>
           </div>
         </div>
-        <nav className="flex items-center gap-1 text-xs">
-          {years.map((y) => (
-            <a
-              key={y}
-              href={`?year=${y}&cc=${base.region}`}
-              className={`rounded-full px-3 py-1.5 ${y === base.year ? "bg-white text-black" : "text-white/60 hover:text-white"}`}
-            >
-              {y}
-            </a>
-          ))}
-          <a href="/api/auth/logout" className="ml-2 px-2 py-1.5 text-white/40 hover:text-white">
-            log out
-          </a>
-        </nav>
+        <a href="/api/auth/logout" className="px-2 py-1.5 text-xs text-white/40 hover:text-white">
+          log out
+        </a>
       </header>
 
       {base.source === "library" && (
@@ -101,6 +92,8 @@ export default function WrappedStudio({ base, years }: Props) {
           Replay public on Steam (Replay page → share settings) for exact numbers.
         </p>
       )}
+
+      <PeriodPicker base={base} years={years} current={view.period.key} onPick={(period) => setEdits((e) => ({ ...e, period: period === "year" ? undefined : period }))} />
 
       <div className="mt-4 flex gap-2 lg:hidden">
         {(["cards", "games"] as const).map((t) => (
@@ -126,6 +119,120 @@ export default function WrappedStudio({ base, years }: Props) {
           )}
         </section>
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Period picker                                                       */
+/* ------------------------------------------------------------------ */
+
+function PeriodPicker({
+  base,
+  years,
+  current,
+  onPick,
+}: {
+  base: WrappedBase;
+  years: number[];
+  current: string;
+  onPick: (key: string) => void;
+}) {
+  const periods = useMemo(() => availablePeriods(base), [base]);
+  const monthly = periods.length > 1; // library data has no monthly split
+  const kind = current.startsWith("m") ? "month" : current.startsWith("q") ? "quarter" : "year";
+  const options = periods.filter((p) => p.key.startsWith(kind === "month" ? "m" : "q"));
+  const firstWithData = (prefix: string) => periods.find((p) => p.key.startsWith(prefix) && p.hasData)?.key ?? "year";
+
+  const changeYear = (y: string) => {
+    // Another year is another Steam request; reload with it, keep the region.
+    const url = new URL(location.href);
+    url.searchParams.set("year", y);
+    url.searchParams.set("cc", base.region);
+    url.hash = "";
+    location.assign(url.toString());
+  };
+
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
+      <Field label="Year">
+        <Select value={String(base.year)} onChange={changeYear}>
+          {years.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Timeframe">
+        <Select
+          value={kind}
+          disabled={!monthly}
+          onChange={(k) => onPick(k === "year" ? "year" : firstWithData(k === "month" ? "m" : "q"))}
+        >
+          <option value="year">Full year</option>
+          <option value="quarter">Quarter</option>
+          <option value="month">Month</option>
+        </Select>
+      </Field>
+      {kind !== "year" && (
+        <Field label={kind === "month" ? "Month" : "Quarter"}>
+          <Select value={current} onChange={onPick}>
+            {options.map((p) => (
+              <option key={p.key} value={p.key} disabled={!p.hasData}>
+                {kind === "month" ? MONTH_NAMES[Number(p.key.slice(1)) - 1] : `${p.short} (${QUARTER_MONTHS[Number(p.key.slice(1)) - 1]})`}
+                {p.hasData ? "" : " (nothing played)"}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      {!monthly && (
+        <p className="col-span-2 text-xs text-white/40 sm:pb-2">Month and quarter recaps need a public Steam Replay.</p>
+      )}
+    </div>
+  );
+}
+
+const QUARTER_MONTHS = ["Jan–Mar", "Apr–Jun", "Jul–Sep", "Oct–Dec"];
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block min-w-0 sm:w-48">
+      <span className="mb-1 block text-xs text-white/50">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+function Select({
+  value,
+  onChange,
+  disabled,
+  children,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <select
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full appearance-none rounded-lg border border-white/10 bg-white/5 py-2 pl-3 pr-9 text-sm text-white outline-none hover:border-white/25 focus:border-white/40 disabled:opacity-40 [&>option]:bg-neutral-900"
+      >
+        {children}
+      </select>
+      <svg
+        aria-hidden
+        viewBox="0 0 12 12"
+        className="pointer-events-none absolute right-3 top-1/2 h-3 w-3 -translate-y-1/2 text-white/60"
+      >
+        <path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
     </div>
   );
 }
@@ -214,23 +321,24 @@ function Editor({
           })}
         </div>
         <div className="mt-3 text-xs text-white/50">Prices in</div>
-        <select
-          value={base.region}
-          onChange={(e) => {
-            // Prices come from the server, so reload in the new region; the
-            // hash keeps the edits.
-            const url = new URL(location.href);
-            url.searchParams.set("cc", e.target.value);
-            location.assign(url.toString());
-          }}
-          className="mt-1 w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm outline-none focus:border-white/30"
-        >
-          {Object.entries(REGIONS).map(([cc, r]) => (
-            <option key={cc} value={cc} className="bg-neutral-900">
-              {r.label}
-            </option>
-          ))}
-        </select>
+        <div className="mt-1">
+          <Select
+            value={base.region}
+            onChange={(cc) => {
+              // Prices come from the server, so reload in the new region; the
+              // hash keeps the edits.
+              const url = new URL(location.href);
+              url.searchParams.set("cc", cc);
+              location.assign(url.toString());
+            }}
+          >
+            {Object.entries(REGIONS).map(([cc, r]) => (
+              <option key={cc} value={cc}>
+                {r.label}
+              </option>
+            ))}
+          </Select>
+        </div>
       </Panel>
 
       <Panel
@@ -243,7 +351,7 @@ function Editor({
       >
         <p className="mb-3 text-xs leading-relaxed text-white/50">
           Untick anything you don&apos;t want counted (idle games, wallpaper tools, the one you&apos;re embarrassed
-          about). Totals, rankings, months and your status only count what you keep. Type hours to override.
+          about). Totals, rankings, months and your status only count what you keep. Type hours to override (hours you type are for the whole year; month and quarter recaps scale from them).
         </p>
         <div className="mb-2 flex gap-2">
           <input
@@ -401,7 +509,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
     );
   }
 
-  const fileName = (i: number, key: string) => `wrapped-${view.year}-${String(i + 1).padStart(2, "0")}-${key}.png`;
+  const fileName = (i: number, key: string) => `wrapped-${view.period.mark}-${String(i + 1).padStart(2, "0")}-${key}.png`;
 
   async function render(key: string, i: number): Promise<File> {
     const node = document.getElementById(`card-${key}`);
@@ -426,7 +534,7 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
   const saveOne = (key: string, i: number) =>
     run(key, async () => {
       const f = await render(key, i);
-      if (canShare && (await shareFiles([f], `My ${view.year} on Steam`))) return;
+      if (canShare && (await shareFiles([f], `My ${view.period.label} on Steam`))) return;
       downloadBlob(f, f.name);
     });
 
@@ -437,8 +545,8 @@ function Gallery({ cards, view, seed }: { cards: typeof CARDS; view: ReturnType<
         if (abort.current) return;
         files.push(await render(cards[i].key, i)); // sequential: keeps memory flat on phones
       }
-      if (canShare && (await shareFiles(files, `My ${view.year} on Steam`))) return;
-      downloadBlob(await zipFiles(files), `wrapped-${view.year}.zip`);
+      if (canShare && (await shareFiles(files, `My ${view.period.label} on Steam`))) return;
+      downloadBlob(await zipFiles(files), `wrapped-${view.period.mark}.zip`);
     });
 
   return (

@@ -200,7 +200,7 @@ export function Barcode({ value, color, height = 46, width = 180 }: { value: str
 }
 
 /** Wrapped-style "steam wrapped 2026" footer mark. */
-export function Mark({ year, color, style }: { year: number; color: string; style?: CSSProperties }) {
+export function Mark({ label, color, style }: { label: string; color: string; style?: CSSProperties }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, color, ...style }}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
@@ -208,13 +208,21 @@ export function Mark({ year, color, style }: { year: number; color: string; styl
         <rect x="1" y="7.3" width="11" height="3.4" fill={color} />
         <rect x="1" y="12.6" width="6" height="3.4" fill={color} />
       </svg>
-      <span style={{ ...wide(112, 800), fontSize: 14, letterSpacing: "-0.01em" }}>wrapped/{year}</span>
+      <span style={{ ...wide(112, 800), fontSize: 14, letterSpacing: "-0.01em" }}>wrapped/{label}</span>
     </div>
   );
 }
 
 export function clampName(name: string, max: number): string {
   return name.length > max ? name.slice(0, max - 1).trimEnd() + "…" : name;
+}
+
+/**
+ * Font size so one line of Archivo expanded caps fits `width` px.
+ * ~0.8em per character at 125% width, measured on the rendered cards.
+ */
+export function fitLine(text: string, max: number, width = 472, perChar = 0.8): number {
+  return Math.min(max, Math.floor(width / (Math.max(1, text.length) * perChar)));
 }
 
 /** Pick a font size so a title fits on ~N lines without measuring the DOM. */

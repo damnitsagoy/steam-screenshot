@@ -50,7 +50,7 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
   return (
     <Shell id="card-months" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
-        <Mark year={v.year} color={sw.fg} />
+        <Mark label={v.period.mark} color={sw.fg} />
         <Kicker color={sw.muted}>04 / month by month</Kicker>
       </div>
 

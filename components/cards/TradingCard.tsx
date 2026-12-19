@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtHours, hashString, type WrappedView } from "@/lib/wrapped";
-import { Art, Mark, Shell, clampName, font, wide } from "./kit";
+import { Art, Mark, Shell, clampName, fitLine, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 /**
@@ -13,7 +13,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
   const sw = swatch(v.palette, "trading");
   const top = v.games.slice(0, 5);
   const g1 = top[0];
-  const no = String(hashString(seed + v.year) % 999).padStart(3, "0");
+  const no = String(hashString(seed + v.period.mark) % 999).padStart(3, "0");
   const stars = Math.min(5, Math.max(1, Math.ceil(v.totalHours / 150)));
   const cream = "#f7f1e3";
 
@@ -23,13 +23,13 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
       <div style={{ position: "absolute", inset: -40, transform: "rotate(-12deg)", opacity: 0.16, color: "#ffffff" }} aria-hidden>
         {Array.from({ length: 16 }, (_, r) => (
           <div key={r} style={{ ...wide(125, 900), fontSize: 46, whiteSpace: "nowrap", lineHeight: 1.25, marginLeft: (r % 2) * -80 }}>
-            WRAPPED {v.year} / WRAPPED {v.year} / WRAPPED {v.year}
+            WRAPPED {v.period.mark} / WRAPPED {v.period.mark} / WRAPPED {v.period.mark}
           </div>
         ))}
       </div>
 
       <div style={{ position: "absolute", left: 34, top: 34 }}>
-        <Mark year={v.year} color="#ffffff" />
+        <Mark label={v.period.mark} color="#ffffff" />
       </div>
 
       {/* Foil frame */}
@@ -123,14 +123,14 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
             <div style={{ fontFamily: font.mono, fontSize: 11, textAlign: "right", opacity: 0.7 }}>
               No. {no}
               <br />
-              {v.year} edition
+              {v.period.label} edition
             </div>
           </div>
         </div>
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, color: "#ffffff", ...wide(125, 900), fontSize: 30, letterSpacing: "-0.02em", textTransform: "uppercase", lineHeight: 0.95 }}>
-        Your {v.year} card
+        <span style={{ fontSize: fitLine(`Your ${v.period.label} card`.toUpperCase(), 30) }}>Your {v.period.label} card</span>
         <div style={{ fontFamily: font.mono, fontSize: 12, fontWeight: 400, letterSpacing: "0.1em", marginTop: 8, opacity: 0.8 }}>
           {v.games.length} GAMES PLAYED / {v.topTags[0]?.toUpperCase() ?? "ALL GENRES"}
         </div>
