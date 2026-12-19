@@ -8,7 +8,7 @@ import { swatch } from "./theme";
 export default function StatusCard({ v }: { v: WrappedView }) {
   const sw = swatch(v.palette, "status");
   const s = v.status;
-  const unit = `${s.title.toUpperCase()} · ${v.year} · `;
+  const unit = `${s.title.toUpperCase()} / ${v.year} / `;
   const ring = unit.repeat(Math.max(2, Math.ceil(64 / unit.length)));
   const circumference = 2 * Math.PI * 150;
   return (
@@ -87,8 +87,19 @@ function StatusGlyph({ k, color }: { k: string; color: string }) {
       return <path {...common} d="M150 160 H250 V190 H150 Z M140 200 H260 V230 H140 Z M150 240 H250 V262 H150 Z" />;
     case "sampler": // a grid of dots
       return (
-        <g fill={color}>
-          {[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => <circle key={`${r}${c}`} cx={160 + c * 40} cy={160 + r * 40} r={10} />))}
+        <g fill={color} stroke={color} strokeWidth={4}>
+          {[0, 1, 2].flatMap((r) =>
+            [0, 1, 2].map((c) => (
+              <rect
+                key={`${r}${c}`}
+                x={146 + c * 38}
+                y={146 + r * 38}
+                width={30}
+                height={30}
+                fillOpacity={(r + c) % 2 ? 0 : 1}
+              />
+            ))
+          )}
         </g>
       );
     default: // daily: a calendar

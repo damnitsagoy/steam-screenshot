@@ -9,7 +9,10 @@ export type CardKey =
   | "summary"
   | "trading"
   | "receipt"
-  | "editorial";
+  | "editorial"
+  | "wall"
+  | "price"
+  | "timeline";
 
 export type Swatch = { bg: string; fg: string; accent: string; muted: string };
 
@@ -28,6 +31,9 @@ const LOUD: Record<CardKey, Swatch> = {
   trading: { bg: "#6b36ff", fg: "#17113a", accent: "#ffd34d", muted: "rgba(23,17,58,0.6)" },
   receipt: { bg: "#e4ded1", fg: "#141414", accent: "#141414", muted: "rgba(20,20,20,0.55)" },
   editorial: { bg: "#f2ece0", fg: "#121212", accent: "#e1251b", muted: "rgba(18,18,18,0.6)" },
+  wall: { bg: "#0c0c0c", fg: "#f4f0e6", accent: "#ff9ee2", muted: "rgba(244,240,230,0.58)" },
+  price: { bg: "#ffd34d", fg: "#141414", accent: "#e1251b", muted: "rgba(20,20,20,0.62)" },
+  timeline: { bg: "#2a2cff", fg: "#f4f0e6", accent: "#d7ff3a", muted: "rgba(244,240,230,0.66)" },
 };
 
 const INK_A: Swatch = { bg: "#f2ece0", fg: "#121212", accent: "#e1251b", muted: "rgba(18,18,18,0.58)" };
@@ -42,6 +48,9 @@ const INK: Record<CardKey, Swatch> = {
   trading: { ...INK_A, bg: "#121212" },
   receipt: { bg: "#d9d3c6", fg: "#121212", accent: "#121212", muted: "rgba(18,18,18,0.55)" },
   editorial: INK_A,
+  wall: INK_B,
+  price: { ...INK_A, bg: "#d9d3c6" },
+  timeline: INK_A,
 };
 
 const STEAM_A: Swatch = { bg: "#0f1923", fg: "#e7f1f8", accent: "#66c0f4", muted: "rgba(231,241,248,0.58)" };
@@ -56,6 +65,9 @@ const STEAM: Record<CardKey, Swatch> = {
   trading: { bg: "#1b2838", fg: "#0a1520", accent: "#66c0f4", muted: "rgba(10,21,32,0.6)" },
   receipt: { bg: "#c7d5e0", fg: "#0a1520", accent: "#0a1520", muted: "rgba(10,21,32,0.55)" },
   editorial: { bg: "#e7f1f8", fg: "#0a1520", accent: "#1a9fff", muted: "rgba(10,21,32,0.6)" },
+  wall: STEAM_A,
+  price: { ...STEAM_B, accent: "#0a1520" },
+  timeline: STEAM_B,
 };
 
 export const PALETTES: Record<PaletteKey, { label: string; cards: Record<CardKey, Swatch> }> = {

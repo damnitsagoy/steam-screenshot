@@ -12,6 +12,9 @@ import SummaryCard from "./SummaryCard";
 import TradingCard from "./TradingCard";
 import ReceiptCard from "./ReceiptCard";
 import EditorialCard from "./EditorialCard";
+import WallCard from "./WallCard";
+import PriceCard, { priceAvailable } from "./PriceCard";
+import TimelineCard, { timelineAvailable } from "./TimelineCard";
 
 export type CardDef = {
   key: CardKey;
@@ -36,6 +39,9 @@ export const CARDS: CardDef[] = [
   },
   { key: "status", label: "Player status", group: "story", Component: StatusCard, available: hasGames },
   { key: "summary", label: "Summary", group: "story", Component: SummaryCard, available: hasGames },
+  { key: "wall", label: "The collection", group: "single", Component: WallCard, available: hasGames },
+  { key: "price", label: "Price check", group: "single", Component: PriceCard, available: priceAvailable },
+  { key: "timeline", label: "Time machine", group: "single", Component: TimelineCard, available: timelineAvailable },
   { key: "trading", label: "Trading card", group: "single", Component: TradingCard, available: hasGames },
   { key: "receipt", label: "Receipt", group: "single", Component: ReceiptCard, available: hasGames },
   { key: "editorial", label: "Magazine cover", group: "single", Component: EditorialCard, available: hasGames },

@@ -23,7 +23,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
       <div style={{ position: "absolute", inset: -40, transform: "rotate(-12deg)", opacity: 0.16, color: "#ffffff" }} aria-hidden>
         {Array.from({ length: 16 }, (_, r) => (
           <div key={r} style={{ ...wide(125, 900), fontSize: 46, whiteSpace: "nowrap", lineHeight: 1.25, marginLeft: (r % 2) * -80 }}>
-            WRAPPED {v.year} · WRAPPED {v.year} · WRAPPED {v.year}
+            WRAPPED {v.year} / WRAPPED {v.year} / WRAPPED {v.year}
           </div>
         ))}
       </div>
@@ -132,7 +132,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
       <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, color: "#ffffff", ...wide(125, 900), fontSize: 30, letterSpacing: "-0.02em", textTransform: "uppercase", lineHeight: 0.95 }}>
         Your {v.year} card
         <div style={{ fontFamily: font.mono, fontSize: 12, fontWeight: 400, letterSpacing: "0.1em", marginTop: 8, opacity: 0.8 }}>
-          {v.games.length} GAMES PLAYED · {v.topTags[0]?.toUpperCase() ?? "ALL GENRES"}
+          {v.games.length} GAMES PLAYED / {v.topTags[0]?.toUpperCase() ?? "ALL GENRES"}
         </div>
       </div>
     </Shell>

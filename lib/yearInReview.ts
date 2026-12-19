@@ -88,7 +88,7 @@ async function fetchYearInReview(steamid: string, year: number): Promise<RawYIR 
   }
 }
 
-export async function loadWrapped(steamid: string, year: number): Promise<LoadResult> {
+export async function loadWrapped(steamid: string, year: number, region = "US"): Promise<LoadResult> {
   const [player, yir, tagNames] = await Promise.all([
     getPlayerSummary(steamid),
     fetchYearInReview(steamid, year),
@@ -100,9 +100,9 @@ export async function loadWrapped(steamid: string, year: number): Promise<LoadRe
   let base: WrappedBase | null = null;
 
   if (pt?.game_summary?.length) {
-    base = await fromReplay(steamid, year, player, yir!, tagNames);
+    base = await fromReplay(steamid, year, player, yir!, tagNames, region);
   } else if (hasApiKey()) {
-    base = await fromLibrary(steamid, year, player, tagNames);
+    base = await fromLibrary(steamid, year, player, tagNames, region);
   }
   if (!base || base.games.length === 0) return { ok: false, reason: "private" };
   return { ok: true, base };
@@ -113,7 +113,8 @@ async function fromReplay(
   year: number,
   player: { personaname: string; avatarfull: string },
   yir: RawYIR,
-  tagNames: Map<number, string>
+  tagNames: Map<number, string>,
+  region: string
 ): Promise<WrappedBase> {
   const s = yir.response!.stats!;
   const pt = s.playtime_stats!;
@@ -136,7 +137,7 @@ async function fromReplay(
   const top = new Map((pt.games ?? []).map((g) => [g.appid, g]));
 
   const summary = pt.game_summary ?? [];
-  const store = await getStoreItems(summary.map((g) => g.appid));
+  const store = await getStoreItems(summary.map((g) => g.appid), region);
 
   const games: WrappedGame[] = summary.map((g) => {
     const exact = perGame.get(g.appid);
@@ -158,6 +159,7 @@ async function fromReplay(
       streakDays: t?.playtime_streak?.longest_consecutive_days ?? null,
       tagids: it?.tagids ?? [],
       art: it?.art ?? legacyArt(g.appid),
+      price: it?.price ?? null,
     };
   });
 
@@ -176,6 +178,7 @@ async function fromReplay(
       controllerPct: pct100(pt.total_stats?.controller_playtime_percentagex100),
     },
     tagNames: pickTags(tagNames, games),
+    region,
   };
 }
 
@@ -188,14 +191,15 @@ async function fromLibrary(
   steamid: string,
   year: number,
   player: { personaname: string; avatarfull: string },
-  tagNames: Map<number, string>
+  tagNames: Map<number, string>,
+  region: string
 ): Promise<WrappedBase | null> {
   const owned = await getOwnedGames(steamid).catch(() => []);
   const from = Date.UTC(year, 0, 1) / 1000;
   const to = Date.UTC(year + 1, 0, 1) / 1000;
   const played = owned.filter((g) => (g.rtime_last_played ?? 0) >= from && (g.rtime_last_played ?? 0) < to);
   if (!played.length) return null;
-  const store = await getStoreItems(played.map((g) => g.appid));
+  const store = await getStoreItems(played.map((g) => g.appid), region);
 
   const games: WrappedGame[] = played.map((g) => {
     const it = store.get(g.appid);
@@ -212,6 +216,7 @@ async function fromLibrary(
       streakDays: null,
       tagids: it?.tagids ?? [],
       art: it?.art ?? legacyArt(g.appid),
+      price: it?.price ?? null,
     };
   });
 
@@ -224,6 +229,7 @@ async function fromLibrary(
     games,
     stats: { streakDays: null, achievements: null, rareAchievements: null, deckPct: null, controllerPct: null },
     tagNames: pickTags(tagNames, games),
+    region,
   };
 }
 
