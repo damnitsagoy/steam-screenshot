@@ -1,7 +1,7 @@
 "use client";
 
 import type { WrappedView } from "@/lib/wrapped";
-import { Kicker, Mark, Shell, font, wide } from "./kit";
+import { Mark, Shell, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 /** Slide 5: your player status, as a rubber stamp. */
@@ -15,12 +15,8 @@ export default function StatusCard({ v }: { v: WrappedView }) {
     <Shell id="card-status" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>05 / player status</Kicker>
       </div>
 
-      <div style={{ position: "absolute", left: 34, top: 92 }}>
-        <Kicker color={sw.fg}>Your player status is</Kicker>
-      </div>
 
       {/* Stamp: text on a circle path, double ring, rotated a touch. */}
       <svg
@@ -44,7 +40,7 @@ export default function StatusCard({ v }: { v: WrappedView }) {
         <StatusGlyph k={s.key} color={sw.accent} />
       </svg>
 
-      <div style={{ position: "absolute", left: 34, right: 34, top: 600 }}>
+      <div style={{ position: "absolute", left: 34, right: 34, top: 616 }}>
         <div style={{ ...wide(118, 900), fontSize: 60, lineHeight: 0.9, letterSpacing: "-0.035em", textTransform: "uppercase" }}>
           {s.title}
         </div>
@@ -53,22 +49,6 @@ export default function StatusCard({ v }: { v: WrappedView }) {
         </div>
       </div>
 
-      <div
-        style={{
-          position: "absolute",
-          left: 34,
-          right: 34,
-          bottom: 34,
-          borderTop: `2px solid ${sw.fg}`,
-          paddingTop: 12,
-          fontFamily: font.label,
-          fontSize: 13,
-          textTransform: "uppercase",
-          letterSpacing: "0.06em",
-        }}
-      >
-        {s.proof}
-      </div>
     </Shell>
   );
 }

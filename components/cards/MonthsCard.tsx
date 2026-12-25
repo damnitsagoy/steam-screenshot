@@ -2,13 +2,15 @@
 
 import { useMemo } from "react";
 import { ridgePath, ridgeValues } from "@/lib/topo";
-import { MONTHS, fmtHours, hashString, type WrappedView } from "@/lib/wrapped";
-import { Kicker, Mark, Shell, clampName, font, wide } from "./kit";
+import { MONTHS, MONTH_NAMES, fmtHours, hashString, type WrappedView } from "@/lib/wrapped";
+import { Mark, Shell, clampName, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 const LINE_W = 360;
-const ROW = 46;
-const AMP = 96;
+const ROW = 44;
+const AMP = 82;
+/** first baseline sits a full peak below the top, so January never clips */
+const TOP = AMP + 8;
 
 /**
  * Slide 4: twelve ridgelines, one per month. Every game sits at its own x
@@ -51,24 +53,23 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
     <Shell id="card-months" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>04 / month by month</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, top: 80, ...wide(125, 900), fontSize: 40, lineHeight: 0.92, letterSpacing: "-0.03em", textTransform: "uppercase" }}>
-        Your year,
+        Month
         <br />
-        in ridgelines
+        by month
       </div>
 
       <svg
         width={540}
-        height={ROW * 12 + 40}
-        viewBox={`0 0 540 ${ROW * 12 + 40}`}
-        style={{ position: "absolute", left: 0, top: 182 }}
+        height={TOP + ROW * 11 + 12}
+        viewBox={`0 0 540 ${TOP + ROW * 11 + 12}`}
+        style={{ position: "absolute", left: 0, top: 150, overflow: "visible" }}
         aria-hidden
       >
         {rows.map((r, m) => {
-          const y = 40 + m * ROW;
+          const y = TOP + m * ROW;
           const isPeak = m === peak;
           return (
             <g key={m} transform={`translate(0 ${y})`}>
@@ -97,11 +98,11 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
 
       <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, borderTop: `2px solid ${sw.fg}`, paddingTop: 14 }}>
         <div style={{ ...wide(100, 900), fontSize: 30, letterSpacing: "-0.02em", lineHeight: 1.02 }}>
-          {MONTHS[peak]} was your peak: {fmtHours(months[peak])} hours.
+          Peak: {MONTH_NAMES[peak]}, {fmtHours(months[peak])} hours
         </div>
         {peakGame && (
           <div style={{ fontFamily: font.label, fontSize: 13, marginTop: 8, color: sw.muted }}>
-            MOSTLY {clampName(peakGame.name, 30).toUpperCase()} ({fmtHours(peakGame.h)}H)
+            MOSTLY {clampName(peakGame.name, 30).toUpperCase()}
           </div>
         )}
       </div>

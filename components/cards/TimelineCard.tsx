@@ -42,7 +42,6 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
   const maxHours = Math.max(...years.map(([, gs]) => hoursOf(gs)), 1);
 
   const newest = dated.reduce((a, b) => ((a.releaseDate ?? 0) >= (b.releaseDate ?? 0) ? a : b));
-  const span = releaseYear(newest)! - oldestYear + 1;
   const thisYearHours = hoursOf(byYear.get(v.year) ?? []);
   const thisYearShare = v.totalHours > 0 ? Math.round((thisYearHours / v.totalHours) * 100) : 0;
 
@@ -50,14 +49,15 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
     <Shell id="card-timeline" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>time machine</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 78 }}>
         <div style={{ ...wide(125, 900), fontSize: 40, lineHeight: 0.92, letterSpacing: "-0.03em", textTransform: "uppercase" }}>
-          My games span
+          Games from
           <br />
-          <span style={{ color: sw.accent }}>{span} years</span>
+          <span style={{ color: sw.accent }}>
+            {oldestYear} to {releaseYear(newest)}
+          </span>
         </div>
       </div>
 
@@ -110,18 +110,18 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
         }}
       >
         <Fact label="Oldest" value={clampName(oldest.name, 24)} sub={String(releaseYear(oldest))} />
-        <Fact label={`Released in ${v.year}`} value={`${thisYearShare}% of my hours`} sub={`${fmtHours(thisYearHours)}h on new releases`} />
+        <Fact label={`Released in ${v.year}`} value={`${thisYearShare}% of my hours`} />
       </div>
     </Shell>
   );
 }
 
-function Fact({ label, value, sub }: { label: string; value: string; sub: string }) {
+function Fact({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div>
       <div style={{ fontFamily: font.label, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.7 }}>{label}</div>
       <div style={{ ...wide(100, 800), fontSize: 20, lineHeight: 1.1, marginTop: 4, letterSpacing: "-0.015em" }}>{value}</div>
-      <div style={{ fontFamily: font.label, fontSize: 12, opacity: 0.7, marginTop: 2 }}>{sub}</div>
+      {sub && <div style={{ fontFamily: font.label, fontSize: 12, opacity: 0.7, marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }

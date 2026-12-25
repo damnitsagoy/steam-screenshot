@@ -31,7 +31,6 @@ export default function TopGameCard({ v }: { v: WrappedView }) {
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color="#ffffff" />
-        <Kicker color="rgba(255,255,255,0.8)">03 / number one</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, top: 300, display: "flex", gap: 22, alignItems: "flex-end" }}>
@@ -52,7 +51,6 @@ export default function TopGameCard({ v }: { v: WrappedView }) {
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 584 }}>
-        <Kicker color={sw.muted}>Your most played game</Kicker>
         <div
           style={{
             ...wide(100, 900),
