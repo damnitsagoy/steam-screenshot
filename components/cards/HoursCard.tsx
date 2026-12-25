@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { drawTopo, makePeaks } from "@/lib/topo";
 import { fmtHours, hashString, type WrappedView } from "@/lib/wrapped";
-import { CARD_H, CARD_W, Kicker, Mark, Shell, clampName, font, wide } from "./kit";
+import { CARD_H, CARD_W, Mark, Shell, clampName, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 /**
@@ -32,7 +32,6 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
     [peaks, seed, sw.fg]
   );
 
-  const days = v.totalHours / 24;
   return (
     <Shell id="card-hours" sw={sw}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -78,13 +77,9 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>02 / time played</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 30, right: 30, bottom: 34 }}>
-        <Kicker color={sw.fg} style={{ marginBottom: 6, background: sw.bg, display: "inline-block", padding: "2px 4px" }}>
-          The topography of your {v.period.noun}
-        </Kicker>
         <div style={{ ...wide(70, 900), fontSize: 196, lineHeight: 0.8, letterSpacing: "-0.05em" }}>
           {v.estimated ? "~" : ""}
           {fmtHours(v.totalHours)}
@@ -103,9 +98,8 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
             padding: "2px 4px",
           }}
         >
-          That&apos;s {days >= 2 ? `${Math.round(days)} full days` : `${fmtHours(v.totalHours)} hours`} across{" "}
           {v.games.length} {v.games.length === 1 ? "game" : "games"}
-          {v.totalSessions ? `, in ${v.totalSessions.toLocaleString("en-US")} sessions` : ""}.
+          {v.totalSessions ? `, ${v.totalSessions.toLocaleString("en-US")} sessions` : ""}
         </div>
       </div>
     </Shell>

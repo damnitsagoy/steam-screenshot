@@ -1,6 +1,6 @@
 "use client";
 
-import { fmtHours, pct, type WrappedView } from "@/lib/wrapped";
+import { fmtHours, type WrappedView } from "@/lib/wrapped";
 import { Art, Barcode, Shell, clampName, font, wide } from "./kit";
 import { swatch } from "./theme";
 
@@ -63,11 +63,8 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
       </div>
 
       {/* Cover story */}
-      <div style={{ position: "absolute", left: 26, right: 26, top: 652 }}>
-        <div style={{ fontFamily: font.label, fontSize: 11, color: sw.accent, letterSpacing: "0.12em", textTransform: "uppercase" }}>
-          Cover story: {pct(g1.share)} of the {v.period.noun}
-        </div>
-        <div style={{ fontFamily: font.serif, fontSize: 52, lineHeight: 0.95, letterSpacing: "-0.02em", marginTop: 8 }}>
+      <div style={{ position: "absolute", left: 26, right: 26, top: 662 }}>
+        <div style={{ fontFamily: font.serif, fontSize: 52, lineHeight: 0.95, letterSpacing: "-0.02em" }}>
           {clampName(g1.name, 30)}: <span style={{ fontStyle: "italic" }}>{fmtHours(g1.hours)} hours and counting.</span>
         </div>
       </div>

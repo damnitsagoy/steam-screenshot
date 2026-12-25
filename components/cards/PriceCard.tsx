@@ -5,7 +5,7 @@ import { fmtHours, type RankedGame, type WrappedView } from "@/lib/wrapped";
 import { Art, Kicker, Mark, Shell, clampName, font, wide } from "./kit";
 import { swatch } from "./theme";
 
-const ROWS = 7;
+const ROWS = 8;
 
 type Priced = RankedGame & { price: { hundredths: number; free: boolean } };
 
@@ -40,19 +40,15 @@ export default function PriceCard({ v }: { v: WrappedView }) {
     <Shell id="card-price" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>price check</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 78 }}>
         <div style={{ ...wide(125, 900), fontSize: 46, lineHeight: 0.9, letterSpacing: "-0.03em", textTransform: "uppercase" }}>
           Price check
         </div>
-        <div style={{ fontFamily: font.serif, fontStyle: "italic", fontSize: 22, marginTop: 8, color: sw.muted }}>
-          My {v.period.label} games, most expensive first.
-        </div>
       </div>
 
-      <div style={{ position: "absolute", left: 34, right: 34, top: 184, display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ position: "absolute", left: 34, right: 34, top: 140, display: "flex", flexDirection: "column", gap: 8 }}>
         {paid.slice(0, ROWS).map((g, i) => (
           <Label key={g.appid} g={g} rank={i + 1} money={money} accent={sw.accent} />
         ))}
@@ -62,7 +58,7 @@ export default function PriceCard({ v }: { v: WrappedView }) {
       <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, borderTop: `3px solid ${sw.fg}`, paddingTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12 }}>
           <div>
-            <Kicker color={sw.muted}>Shelf value, {paid.length} paid games</Kicker>
+            <Kicker color={sw.muted}>Total value, {paid.length} games</Kicker>
             <div style={{ ...wide(70, 900), fontSize: total >= 1e9 ? 48 : 58, lineHeight: 0.9, letterSpacing: "-0.04em", marginTop: 6 }}>
               {money(total)}
             </div>
@@ -74,12 +70,9 @@ export default function PriceCard({ v }: { v: WrappedView }) {
         </div>
         {best && (
           <div style={{ fontFamily: font.label, fontSize: 11, marginTop: 10, color: sw.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>
-            Best value: {clampName(best.name, 26)}, {money(best.price.hundredths / best.hours)} an hour
+            Best value: {clampName(best.name, 26)}
           </div>
         )}
-        <div style={{ fontFamily: font.label, fontSize: 9, marginTop: 6, color: sw.muted, letterSpacing: "0.06em" }}>
-          FULL STEAM PRICE TODAY, NOT WHAT I PAID
-        </div>
       </div>
     </Shell>
   );

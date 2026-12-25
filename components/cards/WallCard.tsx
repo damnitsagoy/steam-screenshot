@@ -24,7 +24,6 @@ export default function WallCard({ v }: { v: WrappedView }) {
     <Shell id="card-wall" sw={sw}>
       <div style={{ position: "absolute", left: 34, right: 34, top: 34, display: "flex", justifyContent: "space-between" }}>
         <Mark label={v.period.mark} color={sw.fg} />
-        <Kicker color={sw.muted}>the collection</Kicker>
       </div>
 
       <div style={{ position: "absolute", left: 34, right: 34, top: 78 }}>

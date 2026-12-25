@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtDate, fmtHours, type WrappedView } from "@/lib/wrapped";
-import { Art, Kicker, Mark, Shell, fitLine, fitSize, wide } from "./kit";
+import { Art, Mark, Shell, fitLine, fitSize, wide } from "./kit";
 import { swatch } from "./theme";
 
 /** Slide 1: the first game you launched this year, as a taped-in photo. */
@@ -15,8 +15,7 @@ export default function IntroCard({ v }: { v: WrappedView }) {
       <div style={{ position: "absolute", inset: 0, padding: "34px 34px 30px", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Mark label={v.period.mark} color={sw.fg} />
-          <Kicker color={sw.muted}>01 / intro game</Kicker>
-        </div>
+          </div>
 
         <div
           style={{
@@ -75,9 +74,6 @@ export default function IntroCard({ v }: { v: WrappedView }) {
           }}
         >
           {title}
-        </div>
-        <div style={{ marginTop: 10, fontSize: 16, color: sw.muted, lineHeight: 1.35 }}>
-          First launch of {v.period.label}. You went on to play it for {fmtHours(g.hours)} hours{v.period.full ? "" : ` that ${v.period.noun}`}.
         </div>
       </div>
     </Shell>

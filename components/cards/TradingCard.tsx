@@ -1,7 +1,7 @@
 "use client";
 
 import { fmtHours, hashString, type WrappedView } from "@/lib/wrapped";
-import { Art, Mark, Shell, clampName, fitLine, font, wide } from "./kit";
+import { Art, Mark, Shell, clampName, font, wide } from "./kit";
 import { swatch } from "./theme";
 
 /**
@@ -37,7 +37,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
         style={{
           position: "absolute",
           left: 58,
-          top: 96,
+          top: 166,
           width: 424,
           height: 640,
           borderRadius: 22,
@@ -129,12 +129,6 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
         </div>
       </div>
 
-      <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, color: "#ffffff", ...wide(125, 900), fontSize: 30, letterSpacing: "-0.02em", textTransform: "uppercase", lineHeight: 0.95 }}>
-        <span style={{ fontSize: fitLine(`Your ${v.period.label} card`.toUpperCase(), 30) }}>Your {v.period.label} card</span>
-        <div style={{ fontFamily: font.label, fontSize: 12, fontWeight: 400, letterSpacing: "0.1em", marginTop: 8, opacity: 0.8 }}>
-          {v.games.length} GAMES PLAYED / {v.topTags[0]?.toUpperCase() ?? "ALL GENRES"}
-        </div>
-      </div>
     </Shell>
   );
 }
