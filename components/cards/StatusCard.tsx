@@ -36,7 +36,7 @@ export default function StatusCard({ v }: { v: WrappedView }) {
         <circle cx={200} cy={200} r={182} fill="none" stroke={sw.accent} strokeWidth={6} />
         <circle cx={200} cy={200} r={170} fill="none" stroke={sw.accent} strokeWidth={2} />
         <circle cx={200} cy={200} r={128} fill="none" stroke={sw.accent} strokeWidth={2} />
-        <text fontFamily="var(--font-mono)" fontSize={19} letterSpacing={4} fill={sw.accent} fontWeight={700}>
+        <text fontFamily="var(--font-label)" fontSize={19} letterSpacing={4} fill={sw.accent} fontWeight={700}>
           <textPath href="#stamp-ring" textLength={circumference - 6} lengthAdjust="spacing">
             {ring}
           </textPath>
@@ -61,7 +61,7 @@ export default function StatusCard({ v }: { v: WrappedView }) {
           bottom: 34,
           borderTop: `2px solid ${sw.fg}`,
           paddingTop: 12,
-          fontFamily: font.mono,
+          fontFamily: font.label,
           fontSize: 13,
           textTransform: "uppercase",
           letterSpacing: "0.06em",

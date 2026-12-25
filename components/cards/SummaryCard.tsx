@@ -41,7 +41,7 @@ export default function SummaryCard({ v }: { v: WrappedView }) {
           <ol style={{ listStyle: "none", margin: "10px 0 0", padding: 0 }}>
             {top.map((g, i) => (
               <li key={g.appid} style={{ display: "flex", gap: 10, alignItems: "baseline", marginBottom: 9 }}>
-                <span style={{ fontFamily: font.mono, fontSize: 14, color: sw.muted, width: 18 }}>{i + 1}</span>
+                <span style={{ fontFamily: font.label, fontSize: 14, color: sw.muted, width: 18 }}>{i + 1}</span>
                 <span style={{ ...wide(100, 750), fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.015em" }}>{clampName(g.name, 22)}</span>
               </li>
             ))}
@@ -71,7 +71,7 @@ export default function SummaryCard({ v }: { v: WrappedView }) {
                   top: 0,
                   background: sw.bg,
                   color: sw.fg,
-                  fontFamily: font.mono,
+                  fontFamily: font.label,
                   fontSize: 10,
                   padding: "1px 4px",
                 }}
@@ -107,7 +107,7 @@ function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div style={{ ...wide(90, 900), fontSize: 36, lineHeight: 1, letterSpacing: "-0.03em" }}>{value}</div>
-      <div style={{ fontFamily: font.mono, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.6, marginTop: 6 }}>{label}</div>
+      <div style={{ fontFamily: font.label, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.6, marginTop: 6 }}>{label}</div>
     </div>
   );
 }

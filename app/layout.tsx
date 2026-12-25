@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, Instrument_Serif, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -12,7 +12,8 @@ const serif = Instrument_Serif({
   variable: "--font-serif",
   display: "swap",
 });
-const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Labels and small print on the cards (replaces the old monospace).
+const label = Space_Grotesk({ subsets: ["latin"], variable: "--font-label", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Steam Wrapped — your year on Steam",
@@ -28,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${archivo.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${archivo.variable} ${serif.variable} ${label.variable}`}>
       <body className="min-h-screen bg-ink text-white antialiased">{children}</body>
     </html>
   );

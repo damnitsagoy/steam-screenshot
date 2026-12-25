@@ -53,7 +53,7 @@ export default function IntroCard({ v }: { v: WrappedView }) {
                 position: "absolute",
                 left: 14,
                 bottom: 12,
-                fontFamily: "var(--font-mono)",
+                fontFamily: "var(--font-label)",
                 fontSize: 12,
                 color: "#2a2a2a",
               }}

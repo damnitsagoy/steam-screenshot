@@ -87,7 +87,7 @@ export default function TopGameCard({ v }: { v: WrappedView }) {
             }}
           >
             <div style={{ ...wide(90, 800), fontSize: 34, letterSpacing: "-0.03em", lineHeight: 1 }}>{val}</div>
-            <div style={{ fontFamily: font.mono, fontSize: 11, color: sw.muted, textTransform: "uppercase", marginTop: 6 }}>
+            <div style={{ fontFamily: font.label, fontSize: 11, color: sw.muted, textTransform: "uppercase", marginTop: 6 }}>
               {k}
             </div>
           </div>

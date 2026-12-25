@@ -67,17 +67,17 @@ export default function PriceCard({ v }: { v: WrappedView }) {
               {money(total)}
             </div>
           </div>
-          <div style={{ textAlign: "right", fontFamily: font.mono, fontSize: 12, lineHeight: 1.5 }}>
+          <div style={{ textAlign: "right", fontFamily: font.label, fontSize: 12, lineHeight: 1.5 }}>
             {perHour > 0 && <div>{money(perHour)} / HOUR</div>}
             {free.length > 0 && <div>+{free.length} FREE GAMES</div>}
           </div>
         </div>
         {best && (
-          <div style={{ fontFamily: font.mono, fontSize: 11, marginTop: 10, color: sw.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+          <div style={{ fontFamily: font.label, fontSize: 11, marginTop: 10, color: sw.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>
             Best value: {clampName(best.name, 26)}, {money(best.price.hundredths / best.hours)} an hour
           </div>
         )}
-        <div style={{ fontFamily: font.mono, fontSize: 9, marginTop: 6, color: sw.muted, letterSpacing: "0.06em" }}>
+        <div style={{ fontFamily: font.label, fontSize: 9, marginTop: 6, color: sw.muted, letterSpacing: "0.06em" }}>
           FULL STEAM PRICE TODAY, NOT WHAT I PAID
         </div>
       </div>
@@ -116,7 +116,7 @@ function Label({ g, rank, money, accent }: { g: Priced; rank: number; money: (h:
       <Art game={g} kind="header" style={{ width: 120, height: 70, flexShrink: 0 }} />
       <div style={{ flex: 1, minWidth: 0, padding: "8px 10px", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
         <div style={{ ...wide(95, 800), fontSize: 15, lineHeight: 1.05, letterSpacing: "-0.01em" }}>{clampName(g.name, 30)}</div>
-        <div style={{ fontFamily: font.mono, fontSize: 10, color: "rgba(20,20,20,0.6)" }}>
+        <div style={{ fontFamily: font.label, fontSize: 10, color: "rgba(20,20,20,0.6)" }}>
           {fmtHours(g.hours)}H PLAYED, {money(perHour)}/H
         </div>
       </div>

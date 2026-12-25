@@ -246,7 +246,7 @@ export default function TerminalCard({
                 </span>
               </div>
               <div className="text-[9px] uppercase tracking-[0.22em] text-white/35">
-                {approximate ? "estimated · " : ""}
+                {approximate ? "estimated, " : ""}
                 generated {formatDate()}
               </div>
             </div>

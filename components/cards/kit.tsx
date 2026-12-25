@@ -33,6 +33,8 @@ export function Shell({
         background: sw.bg,
         color: sw.fg,
         fontFamily: "var(--font-inter), system-ui, sans-serif",
+        // digits line up in lists and totals without a monospace font
+        fontVariantNumeric: "tabular-nums",
         ...style,
       }}
     >
@@ -88,7 +90,8 @@ function Grain() {
 export const font = {
   display: "var(--font-archivo), var(--font-inter), sans-serif",
   serif: "var(--font-serif), Georgia, serif",
-  mono: "var(--font-mono), ui-monospace, monospace",
+  /** labels, small print, numbers in lists */
+  label: "var(--font-label), var(--font-inter), system-ui, sans-serif",
 };
 
 /** Archivo is variable in width; 125% = extra expanded, 62% = condensed. */
@@ -161,9 +164,10 @@ export function Kicker({ children, color, style }: { children: ReactNode; color:
   return (
     <div
       style={{
-        fontFamily: font.mono,
+        fontFamily: font.label,
         fontSize: 12,
-        letterSpacing: "0.14em",
+        fontWeight: 500,
+        letterSpacing: "0.12em",
         textTransform: "uppercase",
         color,
         ...style,
