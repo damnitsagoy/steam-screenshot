@@ -32,36 +32,36 @@ export default function IntroCard({ v }: { v: WrappedView }) {
           started with
         </div>
 
-        {/* Photo print, slightly crooked, held by two strips of tape. */}
-        <div style={{ position: "relative", flex: 1, marginTop: 10 }}>
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: 30,
-              width: 262,
-              padding: "12px 12px 44px",
-              background: "#fbf8f1",
-              transform: "translateX(-50%) rotate(-4deg)",
-              boxShadow: "0 18px 40px rgba(0,0,0,0.35)",
-            }}
-          >
-            <Art game={g} kind="portrait" style={{ width: 238, height: 357 }} />
+        {/* Photo print, slightly crooked, held by two strips of tape. It's
+            centred in the space between the title and the name. */}
+        <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 0 }}>
+          <div style={{ position: "relative", transform: "rotate(-4deg)" }}>
             <div
               style={{
-                position: "absolute",
-                left: 14,
-                bottom: 12,
-                fontFamily: "var(--font-label)",
-                fontSize: 12,
-                color: "#2a2a2a",
+                width: 316,
+                padding: "13px 13px 46px",
+                background: "#fbf8f1",
+                boxShadow: "0 22px 46px rgba(0,0,0,0.38)",
+                position: "relative",
               }}
             >
-              {g.firstPlayed ? `${fmtDate(g.firstPlayed)}, ${v.year}` : v.period.label}
+              <Art game={g} kind="portrait" style={{ width: 290, height: 435 }} />
+              <div
+                style={{
+                  position: "absolute",
+                  left: 15,
+                  bottom: 15,
+                  fontFamily: "var(--font-label)",
+                  fontSize: 13,
+                  color: "#2a2a2a",
+                }}
+              >
+                {g.firstPlayed ? `${fmtDate(g.firstPlayed)}, ${v.year}` : v.period.label}
+              </div>
             </div>
+            <Tape style={{ left: -26, top: -8, transform: "rotate(-24deg)" }} />
+            <Tape style={{ right: -26, top: -4, transform: "rotate(20deg)" }} />
           </div>
-          <Tape style={{ left: 118, top: 14, transform: "rotate(-18deg)" }} />
-          <Tape style={{ right: 108, top: 24, transform: "rotate(14deg)" }} />
         </div>
 
         <div
@@ -71,6 +71,7 @@ export default function IntroCard({ v }: { v: WrappedView }) {
             lineHeight: 1,
             letterSpacing: "-0.02em",
             color: sw.accent,
+            marginTop: 8,
           }}
         >
           {title}

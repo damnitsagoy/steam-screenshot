@@ -20,10 +20,14 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
   return (
     <Shell id="card-trading" sw={sw}>
       {/* Repeated wordmark pattern */}
-      <div style={{ position: "absolute", inset: -40, transform: "rotate(-12deg)", opacity: 0.16, color: "#ffffff" }} aria-hidden>
-        {Array.from({ length: 16 }, (_, r) => (
+      {/* Oversized and rotated, so it covers every corner of the card. */}
+      <div
+        style={{ position: "absolute", left: -260, top: -220, width: 1060, height: 1400, transform: "rotate(-12deg)", opacity: 0.16, color: "#ffffff" }}
+        aria-hidden
+      >
+        {Array.from({ length: 25 }, (_, r) => (
           <div key={r} style={{ ...wide(125, 900), fontSize: 46, whiteSpace: "nowrap", lineHeight: 1.25, marginLeft: (r % 2) * -80 }}>
-            WRAPPED {v.period.mark} / WRAPPED {v.period.mark} / WRAPPED {v.period.mark}
+            {`WRAPPED ${v.period.mark} / `.repeat(5)}
           </div>
         ))}
       </div>
