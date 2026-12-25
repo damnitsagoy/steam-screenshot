@@ -30,7 +30,7 @@ export default function ReceiptCard({ v, seed }: { v: WrappedView; seed: string 
           width: PAPER_W,
           background: "#fbfaf6",
           color: ink,
-          fontFamily: font.mono,
+          fontFamily: font.label,
           fontSize: 13,
           lineHeight: 1.55,
           padding: "26px 24px 34px",
@@ -48,18 +48,28 @@ export default function ReceiptCard({ v, seed }: { v: WrappedView; seed: string 
           <div>{v.windowLabel.toUpperCase()}</div>
         </div>
         <Rule />
-        {line("QTY  ITEM", "HRS")}
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ display: "flex" }}>
+            <span style={{ width: 34 }}>NO</span>ITEM
+          </span>
+          <span>HRS</span>
+        </div>
         <Rule dashed />
         {items.map((g, i) => (
           <div key={g.appid} style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-            <span style={{ whiteSpace: "nowrap", overflow: "hidden" }}>
-              {String(i + 1).padStart(2, "0")}{"   "}
-              {clampName(g.name, 26).toUpperCase()}
+            <span style={{ whiteSpace: "nowrap", overflow: "hidden", display: "flex" }}>
+              <span style={{ width: 34, flexShrink: 0 }}>{String(i + 1).padStart(2, "0")}</span>
+              {clampName(g.name, 28).toUpperCase()}
             </span>
             <span>{fmtHours(g.hours)}</span>
           </div>
         ))}
-        {rest.length > 0 && line(`     +${rest.length} MORE`, fmtHours(restHours))}
+        {rest.length > 0 && (
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span style={{ paddingLeft: 34 }}>+{rest.length} MORE</span>
+            <span>{fmtHours(restHours)}</span>
+          </div>
+        )}
         <Rule dashed />
         {line("ITEM COUNT", String(v.games.length))}
         {v.totalSessions !== null && line("SESSIONS", v.totalSessions.toLocaleString("en-US"))}

@@ -62,7 +62,7 @@ export default function HoursCard({ v, seed }: { v: WrappedView; seed: string })
               </svg>
               <div
                 style={{
-                  fontFamily: font.mono,
+                  fontFamily: font.label,
                   fontSize: 11,
                   background: sw.bg,
                   padding: "2px 5px",

@@ -82,11 +82,11 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
                   <Art key={g.appid} game={g} kind="header" style={{ width: 80, height: 37, flexShrink: 0 }} />
                 ))}
                 {sorted.length > 3 && (
-                  <div style={{ fontFamily: font.mono, fontSize: 11, alignSelf: "center", marginLeft: 2 }}>+{sorted.length - 3}</div>
+                  <div style={{ fontFamily: font.label, fontSize: 11, alignSelf: "center", marginLeft: 2 }}>+{sorted.length - 3}</div>
                 )}
               </div>
               <div style={{ flex: 1, textAlign: "right" }}>
-                <div style={{ fontFamily: font.mono, fontSize: 13 }}>{fmtHours(h)}h</div>
+                <div style={{ fontFamily: font.label, fontSize: 13 }}>{fmtHours(h)}h</div>
                 <div style={{ height: 4, background: "rgba(255,255,255,0.2)", marginTop: 4 }}>
                   <div style={{ height: 4, width: `${Math.max(6, (h / maxHours) * 100)}%`, background: sw.accent, marginLeft: "auto" }} />
                 </div>
@@ -119,9 +119,9 @@ export default function TimelineCard({ v }: { v: WrappedView }) {
 function Fact({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div>
-      <div style={{ fontFamily: font.mono, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.7 }}>{label}</div>
+      <div style={{ fontFamily: font.label, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.7 }}>{label}</div>
       <div style={{ ...wide(100, 800), fontSize: 20, lineHeight: 1.1, marginTop: 4, letterSpacing: "-0.015em" }}>{value}</div>
-      <div style={{ fontFamily: font.mono, fontSize: 12, opacity: 0.7, marginTop: 2 }}>{sub}</div>
+      <div style={{ fontFamily: font.label, fontSize: 12, opacity: 0.7, marginTop: 2 }}>{sub}</div>
     </div>
   );
 }

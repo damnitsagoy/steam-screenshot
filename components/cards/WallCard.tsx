@@ -76,7 +76,7 @@ export default function WallCard({ v }: { v: WrappedView }) {
                   bottom: 0,
                   background: big ? sw.accent : sw.bg,
                   color: big ? "#0c0c0c" : sw.fg,
-                  fontFamily: font.mono,
+                  fontFamily: font.label,
                   fontSize: big ? 13 : cols >= 6 ? 9 : 10,
                   fontWeight: big ? 700 : 400,
                   padding: big ? "3px 7px" : "1px 4px",
@@ -99,7 +99,7 @@ export default function WallCard({ v }: { v: WrappedView }) {
             }}
           >
             <div style={{ ...wide(80, 900), fontSize: cols >= 6 ? 24 : 30, lineHeight: 1 }}>+{overflow + 1}</div>
-            <div style={{ fontFamily: font.mono, fontSize: 9, marginTop: 4, opacity: 0.7 }}>MORE</div>
+            <div style={{ fontFamily: font.label, fontSize: 9, marginTop: 4, opacity: 0.7 }}>MORE</div>
           </div>
         )}
       </div>

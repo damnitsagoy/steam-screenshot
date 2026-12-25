@@ -72,7 +72,7 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
           const isPeak = m === peak;
           return (
             <g key={m} transform={`translate(0 ${y})`}>
-              <text x={34} y={0} fontFamily="var(--font-mono)" fontSize={12} fill={sw.fg} opacity={isPeak ? 1 : 0.75}>
+              <text x={34} y={0} fontFamily="var(--font-label)" fontSize={12} fill={sw.fg} opacity={isPeak ? 1 : 0.75}>
                 {MONTHS[m].toUpperCase()}
               </text>
               <g transform="translate(84 0)">
@@ -83,7 +83,7 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
                 x={506}
                 y={0}
                 textAnchor="end"
-                fontFamily="var(--font-mono)"
+                fontFamily="var(--font-label)"
                 fontSize={12}
                 fill={sw.fg}
                 opacity={isPeak ? 1 : 0.75}
@@ -100,7 +100,7 @@ export default function MonthsCard({ v, seed }: { v: WrappedView; seed: string }
           {MONTHS[peak]} was your peak: {fmtHours(months[peak])} hours.
         </div>
         {peakGame && (
-          <div style={{ fontFamily: font.mono, fontSize: 13, marginTop: 8, color: sw.muted }}>
+          <div style={{ fontFamily: font.label, fontSize: 13, marginTop: 8, color: sw.muted }}>
             MOSTLY {clampName(peakGame.name, 30).toUpperCase()} ({fmtHours(peakGame.h)}H)
           </div>
         )}

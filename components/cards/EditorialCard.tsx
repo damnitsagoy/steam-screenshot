@@ -39,7 +39,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
           width: 112,
           top: 160,
           lineHeight: 1.4,
-          fontFamily: font.mono,
+          fontFamily: font.label,
           fontSize: 11,
           letterSpacing: "0.12em",
           textTransform: "uppercase",
@@ -55,7 +55,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
       <div style={{ position: "absolute", left: 26, top: 210, width: 150 }}>
         {lines.map((g, i) => (
           <div key={g.appid} style={{ marginBottom: 20, background: sw.bg, padding: "2px 6px 4px 0" }}>
-            <div style={{ fontFamily: font.mono, fontSize: 11, color: sw.accent, letterSpacing: "0.08em" }}>No.{i + 2}</div>
+            <div style={{ fontFamily: font.label, fontSize: 11, color: sw.accent, letterSpacing: "0.08em" }}>No.{i + 2}</div>
             <div style={{ ...wide(85, 800), fontSize: 17, lineHeight: 1.02, letterSpacing: "-0.01em" }}>{clampName(g.name, 28)}</div>
             <div style={{ fontFamily: font.serif, fontStyle: "italic", fontSize: 16 }}>{fmtHours(g.hours)} hours</div>
           </div>
@@ -64,7 +64,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
 
       {/* Cover story */}
       <div style={{ position: "absolute", left: 26, right: 26, top: 652 }}>
-        <div style={{ fontFamily: font.mono, fontSize: 11, color: sw.accent, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+        <div style={{ fontFamily: font.label, fontSize: 11, color: sw.accent, letterSpacing: "0.12em", textTransform: "uppercase" }}>
           Cover story: {pct(g1.share)} of the {v.period.noun}
         </div>
         <div style={{ fontFamily: font.serif, fontSize: 52, lineHeight: 0.95, letterSpacing: "-0.02em", marginTop: 8 }}>
@@ -73,7 +73,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
       </div>
 
       <div style={{ position: "absolute", left: 26, right: 26, bottom: 26, display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-        <div style={{ fontFamily: font.mono, fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1.6 }}>
+        <div style={{ fontFamily: font.label, fontSize: 11, letterSpacing: "0.08em", textTransform: "uppercase", lineHeight: 1.6 }}>
           {v.name}
           <br />
           {v.games.length} games, {v.estimated ? "~" : ""}
@@ -83,7 +83,7 @@ export default function EditorialCard({ v, seed }: { v: WrappedView; seed: strin
         </div>
         <div style={{ background: "#ffffff", padding: "6px 8px 4px", textAlign: "center" }}>
           <Barcode value={seed + "cover"} color="#111" width={120} height={40} />
-          <div style={{ fontFamily: font.mono, fontSize: 9, marginTop: 2, color: "#111" }}>{seed.slice(-12)}</div>
+          <div style={{ fontFamily: font.label, fontSize: 9, marginTop: 2, color: "#111" }}>{seed.slice(-12)}</div>
         </div>
       </div>
     </Shell>

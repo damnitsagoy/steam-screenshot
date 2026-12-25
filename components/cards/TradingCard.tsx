@@ -51,7 +51,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
         <div style={{ width: "100%", height: "100%", borderRadius: 16, background: cream, color: sw.fg, padding: 16, display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <div style={{ ...wide(110, 900), fontSize: 22, letterSpacing: "-0.02em" }}>{clampName(v.name, 18)}</div>
-            <div style={{ fontFamily: font.mono, fontSize: 12 }}>{"★".repeat(stars)}{"☆".repeat(5 - stars)}</div>
+            <div style={{ fontFamily: font.label, fontSize: 12 }}>{"★".repeat(stars)}{"☆".repeat(5 - stars)}</div>
           </div>
 
           <div style={{ marginTop: 10, border: `3px solid ${sw.fg}`, height: 210, overflow: "hidden", position: "relative" }}>
@@ -63,7 +63,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
                 bottom: 0,
                 background: sw.fg,
                 color: cream,
-                fontFamily: font.mono,
+                fontFamily: font.label,
                 fontSize: 11,
                 padding: "4px 8px",
                 textTransform: "uppercase",
@@ -74,7 +74,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
             </div>
           </div>
 
-          <div style={{ fontFamily: font.mono, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 14, opacity: 0.65 }}>
+          <div style={{ fontFamily: font.label, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.1em", marginTop: 14, opacity: 0.65 }}>
             Top 5 games
           </div>
           <div style={{ marginTop: 6 }}>
@@ -99,7 +99,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    fontFamily: font.mono,
+                    fontFamily: font.label,
                     fontSize: 12,
                     fontWeight: 700,
                   }}
@@ -107,20 +107,20 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
                   {i + 1}
                 </div>
                 <div style={{ flex: 1, ...wide(100, 750), fontSize: 17, letterSpacing: "-0.01em" }}>{clampName(g.name, 24)}</div>
-                <div style={{ fontFamily: font.mono, fontSize: 13 }}>{fmtHours(g.hours)}h</div>
+                <div style={{ fontFamily: font.label, fontSize: 13 }}>{fmtHours(g.hours)}h</div>
               </div>
             ))}
           </div>
 
           <div style={{ marginTop: "auto", display: "flex", justifyContent: "space-between", alignItems: "flex-end", borderTop: `3px solid ${sw.fg}`, paddingTop: 10 }}>
             <div>
-              <div style={{ fontFamily: font.mono, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.65 }}>Total time</div>
+              <div style={{ fontFamily: font.label, fontSize: 10, textTransform: "uppercase", letterSpacing: "0.1em", opacity: 0.65 }}>Total time</div>
               <div style={{ ...wide(80, 900), fontSize: 38, lineHeight: 0.95, letterSpacing: "-0.03em" }}>
                 {v.estimated ? "~" : ""}
                 {fmtHours(v.totalHours)}h
               </div>
             </div>
-            <div style={{ fontFamily: font.mono, fontSize: 11, textAlign: "right", opacity: 0.7 }}>
+            <div style={{ fontFamily: font.label, fontSize: 11, textAlign: "right", opacity: 0.7 }}>
               No. {no}
               <br />
               {v.period.label} edition
@@ -131,7 +131,7 @@ export default function TradingCard({ v, seed }: { v: WrappedView; seed: string 
 
       <div style={{ position: "absolute", left: 34, right: 34, bottom: 34, color: "#ffffff", ...wide(125, 900), fontSize: 30, letterSpacing: "-0.02em", textTransform: "uppercase", lineHeight: 0.95 }}>
         <span style={{ fontSize: fitLine(`Your ${v.period.label} card`.toUpperCase(), 30) }}>Your {v.period.label} card</span>
-        <div style={{ fontFamily: font.mono, fontSize: 12, fontWeight: 400, letterSpacing: "0.1em", marginTop: 8, opacity: 0.8 }}>
+        <div style={{ fontFamily: font.label, fontSize: 12, fontWeight: 400, letterSpacing: "0.1em", marginTop: 8, opacity: 0.8 }}>
           {v.games.length} GAMES PLAYED / {v.topTags[0]?.toUpperCase() ?? "ALL GENRES"}
         </div>
       </div>
